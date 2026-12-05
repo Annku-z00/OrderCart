@@ -1,0 +1,6 @@
+
+=========================== short test summary info ===========================
+ERROR tests/test_labels.py
+ERROR tests/test_neonize_store.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!
+2 errors in 2.45s

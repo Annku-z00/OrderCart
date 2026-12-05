@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OrderCart mark - the design source of truth.
+
+  The animated copy of this artwork lives in ui/index.html (the boot splash and
+  the workspace mark): swells drift, the cloud squishes, sparkles twinkle, brows
+  lift, eyelids blink, and app.js leans the pupils towards the cursor.  Keep the
+  copies in step when the logo changes.
+
+  Rendered to ui/logo.png by tools/render_logo.py (headless Chrome paints the
+  first frame, where every motion offset is 0 and the lids are closed away);
+  make_icon.py then builds ui/app.ico + app.ico from that PNG.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"
+     viewBox="0 0 200 200" role="img" aria-label="OrderCart">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3ee6"/>
+      <stop offset="1" stop-color="#4f55f0"/>
+    </linearGradient>
+    <linearGradient id="cloud" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="215">
+      <stop offset="0" stop-color="#e6e7fc"/>
+      <stop offset="1" stop-color="#c3c5f1"/>
+    </linearGradient>
+    <radialGradient id="pupil" cx=".35" cy=".3" r=".85">
+      <stop offset="0" stop-color="#4658dc"/>
+      <stop offset="1" stop-color="#111766"/>
+    </radialGradient>
+    <clipPath id="clip"><rect width="200" height="200" rx="48"/></clipPath>
+    <clipPath id="lid-left"><circle cx="95" cy="160" r="27"/></clipPath>
+    <clipPath id="lid-right"><circle cx="157" cy="153" r="29"/></clipPath>
+    <path id="spark" d="M0-5Q0 0 5 0Q0 0 0 5Q0 0-5 0Q0 0 0-5Z" fill="#fff"/>
+  </defs>
+
+  <style>
+    .logo-wave-1 { animation: logo-drift 5s ease-in-out infinite alternate; }
+    .logo-wave-2 { animation: logo-drift 6.5s ease-in-out infinite alternate-reverse; }
+    .logo-wave-3 { animation: logo-drift 4.2s ease-in-out infinite alternate; }
+    .logo-cloud  { transform-box: fill-box; transform-origin: 50% 100%;
+                   animation: logo-squish 3.2s ease-in-out infinite; }
+    .logo-spark  { transform-box: fill-box; transform-origin: center;
+                   animation: logo-twinkle 2.4s ease-in-out infinite; }
+    .logo-brow   { animation: logo-brow 4.5s ease-in-out infinite; }
+    .logo-lid    { transform-box: fill-box; transform-origin: 50% 0%;
+                   transform: scaleY(0);
+                   animation: logo-blink 3.5s ease-in-out infinite; }
+
+    @keyframes logo-drift  { to { transform: translateX(-12px); } }
+    @keyframes logo-squish { 50% { transform: scale(1.02, .985); } }
+    @keyframes logo-twinkle { 50% { transform: scale(.35); opacity: .5; } }
+    @keyframes logo-brow {
+      0%, 88%, 100% { transform: translateY(0); }
+      93%           { transform: translateY(-3px); }
+    }
+    @keyframes logo-blink {
+      0%, 78%   { transform: scaleY(0); }
+      83%       { transform: scaleY(1); }
+      88%, 100% { transform: scaleY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-wave-1, .logo-wave-2, .logo-wave-3, .logo-cloud,
+      .logo-spark, .logo-brow, .logo-lid { animation: none; }
+    }
+  </style>
+
+  <g clip-path="url(#clip)">
+    <rect width="200" height="200" fill="url(#bg)"/>
+
+    <!-- three drifting swells -->
+    <path class="logo-wave-1" d="M-20 120C10 110 30 95 60 70C90 45 130 45 160 60C180 70 200 70 230 62V230H-20Z" fill="#4a50ee"/>
+    <path class="logo-wave-2" d="M-20 150C10 140 25 120 50 95C80 68 125 62 155 76C178 86 200 88 230 82V230H-20Z" fill="#5d63f1"/>
+    <path class="logo-wave-3" d="M-20 168C8 158 22 138 42 112C65 82 112 70 142 80C168 88 195 95 230 100V230H-20Z" fill="#7a7ef4"/>
+
+    <!-- the cloud the eyes live in -->
+    <path class="logo-cloud" d="M-10 200V178C5 170 15 150 28 128C40 105 62 90 88 80C110 62 140 62 158 82C175 90 190 95 215 100V215H-10Z" fill="url(#cloud)"/>
+
+    <!-- left eye -->
+    <g transform="translate(95 160)">
+      <circle r="27" fill="#fff"/>
+      <g class="pupil">
+        <circle r="20" fill="url(#pupil)"/>
+        <use href="#spark" class="logo-spark" x="-6" y="-6"/>
+      </g>
+    </g>
+
+    <!-- right eye -->
+    <g transform="translate(157 153)">
+      <circle r="29" fill="#fff"/>
+      <g class="pupil">
+        <circle r="22" fill="url(#pupil)"/>
+        <use href="#spark" class="logo-spark" x="-6" y="-6"/>
+      </g>
+    </g>
+
+    <!-- eyelids: a squashing flap of cloud over each eye -->
+    <g clip-path="url(#lid-left)">
+      <rect class="logo-lid" x="66" y="132" width="58" height="58" fill="url(#cloud)"/>
+    </g>
+    <g clip-path="url(#lid-right)">
+      <rect class="logo-lid" x="127" y="123" width="62" height="62" fill="url(#cloud)"/>
+    </g>
+
+    <!-- eyebrows -->
+    <path class="logo-brow" d="M62 143Q67 137 76 135" fill="none" stroke="#5a62d8" stroke-width="2.5" stroke-linecap="round"/>
+    <path class="logo-brow" d="M147 121Q158 113 171 119" fill="none" stroke="#5a62d8" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

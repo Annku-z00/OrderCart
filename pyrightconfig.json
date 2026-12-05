@@ -1,0 +1,29 @@
+{
+  "include": [
+    "main_web.py",
+    "frameflow_config.py",
+    "updater.py",
+    "core",
+    "whatsapp",
+    "ocr",
+    "extractor",
+    "output",
+    "state",
+    "labels",
+    "msguard",
+    "client_guard"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "**/.pytest_cache",
+    "build",
+    "dist",
+    "tests"
+  ],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "basic",
+  "reportMissingImports": "warning",
+  "reportMissingModuleSource": "none",
+  "reportMissingTypeStubs": "none",
+  "reportUnsupportedDunderAll": "none"
+}

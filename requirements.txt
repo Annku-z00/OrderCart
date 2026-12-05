@@ -1,0 +1,58 @@
+# FrameFlow v1 — pinned dependencies
+# Python 3.11+
+
+# --- Core HTTP / config ---
+requests==2.32.3
+PyYAML==6.0.2
+# Optional: keeps the comments in config.yaml when the app saves settings.
+ruamel.yaml==0.18.6
+
+# --- Data / output ---
+# The Excel export is written with the standard library (zipfile + SpreadsheetML),
+# so no wheel is needed at runtime.  openpyxl stays for the tests that verify the
+# workbook, and pandas was dropped: it added ~60 MB to the frozen build.
+openpyxl==3.1.5
+# Shipping-label PDFs (Orders → Labels); supplies the Code128 barcode too.
+reportlab==5.1.0
+
+# --- Image processing / OCR ---
+opencv-python==4.10.0.84
+numpy==1.26.4
+# neonize pulls in a current Pillow; OCR / logo rendering use it directly.
+Pillow==13.0.0
+
+# --- WhatsApp transport (in-process, no WAHA/Docker) ---
+# neonize runs the multidevice protocol through its native core; segno draws
+# the pairing QR shown in Settings -> Accounts.
+neonize==0.10.0
+# neonize.utils.calc (HKDF) imports cryptography.hazmat.primitives, so the
+# package must be installed for the plain build too (OrderCart.spec collects it).
+cryptography==50.0.2
+segno==1.6.6
+
+# --- OCR engine: local Windows.Media.Ocr first, Google Lens fallback ---
+# The Lens upload protocol is written by hand in ocr/proto.py + ocr/lens.py
+# (a small protobuf codec and one POST), so there is NO third-party OCR
+# package: no paddleocr, no tesseract, no chrome-lens-py.  Lens still needs
+# internet - the image is uploaded to Google's Lens endpoint.
+#
+# The optional local fast path uses PyWinRT's Windows.Media.Ocr projection.
+# These are the exact packages/versions validated by the benchmark.  A build
+# or PC without them simply logs one warning and uses Lens.
+winrt-runtime==4.2.0
+winrt-Windows.Foundation==4!10.0.28000.2957
+winrt-Windows.Foundation.Collections==4!10.0.28000.2957
+winrt-Windows.Globalization==4!10.0.28000.2957
+winrt-Windows.Graphics.Imaging==4!10.0.28000.2957
+winrt-Windows.Media.Ocr==4!10.0.28000.2957
+winrt-Windows.Storage==4!10.0.28000.2957
+winrt-Windows.Storage.Streams==4!10.0.28000.2957
+
+# --- Packaging ---
+pyinstaller==6.11.0
+
+# --- Desktop GUI (cosmic dashboard) ---
+pywebview==6.2.1
+
+# --- Testing ---
+pytest==8.3.3

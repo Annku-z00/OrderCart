@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Terminal B — ops console</title>
+  <style>
+    :root {
+      --page: #08090B;
+      --term-bg: #181C1E;
+      --term-bg-2: #202629;
+      --term-bg-3: #2A3134;
+      --fg: #D3C6AA;
+      --fg-dim: #859289;
+      --gray: #7A8471;
+      --red: #E67E80;
+      --orange: #E69875;
+      --yellow: #DBBC7F;
+      --green: #A7C080;
+      --aqua: #83C092;
+      --blue: #7FBBB3;
+      --purple: #D699B6;
+      --white: #E6E2CC;
+      --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .window {
+      width: 1060px;
+      height: 620px;
+      display: flex;
+      flex-direction: column;
+      background: var(--term-bg);
+      border: 1px solid rgba(211, 198, 170, .15);
+      border-radius: 14px;
+      overflow: hidden;
+      color: var(--fg);
+      box-shadow: 0 44px 90px -44px #000, 0 0 0 1px rgba(0, 0, 0, .45);
+    }
+
+    /* ---- toolbar ---- */
+    .head {
+      flex: none;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px 0 14px;
+      background: var(--term-bg-2);
+      border-bottom: 1px solid var(--term-bg-3);
+    }
+
+    .mark {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(131, 192, 146, .11);
+      border: 1px solid rgba(131, 192, 146, .22);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--fg-dim);
+      white-space: nowrap;
+    }
+
+    .crumb b {
+      font-weight: 600;
+      color: var(--aqua);
+    }
+
+    .crumb .dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--term-bg-3);
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    .filters {
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid var(--term-bg-3);
+      background: #15191B;
+      font-family: var(--mono);
+    }
+
+    .filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--fg-dim);
+      font: inherit;
+      font-size: 10.5px;
+      letter-spacing: .02em;
+      cursor: pointer;
+    }
+
+    .filter:hover {
+      color: var(--fg);
+    }
+
+    .filter.on {
+      background: var(--term-bg-3);
+      color: var(--fg);
+    }
+
+    .filter b {
+      font-weight: 600;
+      color: var(--gray);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter.on b {
+      color: var(--white);
+    }
+
+    .filter.err b {
+      color: var(--red);
+    }
+
+    .filter.warn b {
+      color: var(--yellow);
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 178px;
+      height: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--term-bg-3);
+      border-radius: 7px;
+      background: #15191B;
+      color: var(--gray);
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .search kbd {
+      margin-left: auto;
+      padding: 1px 4px;
+      border: 1px solid var(--term-bg-3);
+      border-radius: 3px;
+      color: var(--gray);
+      font: inherit;
+      font-size: 9px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--fg-dim);
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--term-bg-3);
+      background: #15191B;
+      color: var(--white);
+    }
+
+    .icon-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    /* ---- log body ---- */
+    .body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 16px 18px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.72;
+      background:
+        radial-gradient(110% 70% at 0% 0%, rgba(167, 192, 128, .03), transparent 62%),
+        var(--term-bg);
+    }
+
+    .body::-webkit-scrollbar {
+      width: 9px;
+    }
+
+    .body::-webkit-scrollbar-thumb {
+      background: rgba(211, 198, 170, .15);
+      border-radius: 99px;
+      border: 2px solid var(--term-bg);
+    }
+
+    .line {
+      margin: 0 -8px;
+      padding: 1px 8px 1px 11px;
+      border-left: 2px solid transparent;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .line:hover {
+      background: rgba(255, 255, 255, .028);
+    }
+
+    .line.warn {
+      border-left-color: var(--yellow);
+      background: linear-gradient(90deg, rgba(219, 188, 127, .055), transparent 42%);
+    }
+
+    .line.err {
+      border-left-color: var(--red);
+      background: linear-gradient(90deg, rgba(230, 126, 128, .06), transparent 42%);
+    }
+
+    .line.ok {
+      border-left-color: rgba(167, 192, 128, .35);
+    }
+
+    .line.dim {
+      color: var(--fg-dim);
+      border-left-color: rgba(211, 198, 170, .12);
+    }
+
+    .ts {
+      color: var(--gray);
+    }
+
+    .lvl {
+      font-weight: 700;
+    }
+
+    .lvl-info {
+      color: var(--blue);
+    }
+
+    .lvl-warn {
+      color: var(--yellow);
+    }
+
+    .lvl-error {
+      color: var(--red);
+    }
+
+    .id {
+      color: var(--purple);
+      font-weight: 700;
+    }
+
+    .oid {
+      color: var(--aqua);
+    }
+
+    .event {
+      color: var(--blue);
+    }
+
+    .punct {
+      color: var(--gray);
+    }
+
+    .st-ok {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .st-warn,
+    .st-review,
+    .st-trunc {
+      color: var(--yellow);
+      font-weight: 700;
+    }
+
+    .st-error,
+    .st-failed {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .st-multi {
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    /* ---- statusbar ---- */
+    .foot {
+      flex: none;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      background: var(--term-bg-2);
+      border-top: 1px solid var(--term-bg-3);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--fg-dim);
+      user-select: none;
+    }
+
+    .caret {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .prompt {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .prompt .user {
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .prompt .colon,
+    .prompt .tilde {
+      color: var(--gray);
+    }
+
+    .prompt .path {
+      color: var(--blue);
+    }
+
+    .prompt .sigil {
+      color: var(--fg);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 12px;
+      margin-left: 3px;
+      background: var(--fg);
+      opacity: .85;
+      animation: cursor 1.1s steps(1, end) infinite;
+    }
+
+    @keyframes cursor {
+
+      0%,
+      49% {
+        opacity: .9;
+      }
+
+      50%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .foot-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count {
+      color: var(--gray);
+    }
+
+    .tail {
+      padding: 2px 6px;
+      border: 1px solid var(--term-bg-3);
+      border-radius: 4px;
+      color: var(--fg-dim);
+      font-size: 10.5px;
+    }
+
+    .state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--aqua);
+      font-weight: 600;
+    }
+
+    .state .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 3px rgba(131, 192, 146, .12);
+    }
+
+    .foot-sep {
+      color: var(--term-bg-3);
+    }
+
+    /* ---- palette accent ---- */
+    .palette {
+      flex: none;
+      display: flex;
+      height: 2px;
+      order: -1;
+      opacity: .9;
+    }
+
+    .palette i {
+      flex: 1 1 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="window" role="region" aria-label="Live session log">
+    <div class="palette" aria-hidden="true">
+      <i style="background:#4B5A5E"></i><i style="background:#D65C5C"></i><i style="background:#A7C080"></i><i style="background:#E69875"></i>
+      <i style="background:#5C8A85"></i><i style="background:#A78BBA"></i><i style="background:#83C092"></i><i style="background:#B8B8B8"></i>
+      <i style="background:#4B5A5E"></i><i style="background:#E67E80"></i><i style="background:#A7C080"></i><i style="background:#E69875"></i>
+      <i style="background:#7FBBB3"></i><i style="background:#D699B6"></i><i style="background:#83C092"></i><i style="background:#D3C6AA"></i>
+    </div>
+
+    <div class="head">
+      <span class="mark" aria-hidden="true">&gt;_</span>
+      <span class="title">Live log</span>
+      <span class="crumb"><b>shop-a</b><span class="dot"></span>default</span>
+      <span class="spacer"></span>
+
+      <div class="filters" role="group" aria-label="Filter by level">
+        <button class="filter on" type="button">All <b>1,204</b></button>
+        <button class="filter" type="button">Info <b>1,162</b></button>
+        <button class="filter warn" type="button">Warn <b>38</b></button>
+        <button class="filter err" type="button">Error <b>4</b></button>
+      </div>
+
+      <div class="search" role="search">
+        <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="7" cy="7" r="4.2" />
+          <path d="M10.2 10.2 14 14" />
+        </svg>
+        <span>Filter log…</span>
+        <kbd>/</kbd>
+      </div>
+
+      <button class="icon-btn" title="Clear log" aria-label="Clear log">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.2a1.2 1.2 0 0 0 1.2 1.1h3.4a1.2 1.2 0 0 0 1.2-1.1l.6-8.2" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="body">
+      <div class="line dim">OrderCart ready. Press Run to start extraction…</div>
+      <div class="line"><span class="ts">2026-11-12 11:36:50,456 </span><span class="lvl lvl-info">INFO </span><span class="id">12988</span><span class="punct">: </span><span class="st-ok">OK</span> — order id <span class="oid">3420026566347011</span> · Priya Sharma</div>
+      <div class="line ok">12989: OK — order id <span class="oid">3420026566347022</span> · Rahul</div>
+      <div class="line warn">12990: WARN REPEAT: chat '15363 .15970' holds 2 order ids - check it yourself and fill the id</div>
+      <div class="line err">12991: ERROR nothing extracted - no order id, no name and no address</div>
+      <div class="line warn">— 3 id(s) need review (TRUNC/FAILED) — check review/ folder.</div>
+      <div class="line"><span class="event">event=multi_order_flagged</span> <span class="st-multi">MULTI</span>: names differ - 4 orders in this chat</div>
+      <div class="line ok">— Run finished for account Jeetu in 10.8s (processed=5, ok=5, failed=0) —</div>
+      <div class="line dim">— Settings saved (http://localhost:3001, session="Jeetu", collect="single") —</div>
+      <div class="line"><span class="ts">2026-11-12 11:37:02,012 </span><span class="lvl lvl-info">INFO </span><span class="id">12992</span><span class="punct">: </span><span class="st-ok">OK</span> — order id <span class="oid">3420026566347055</span> · Anjali Verma</div>
+      <div class="line"><span class="ts">2026-11-12 11:37:03,884 </span><span class="lvl lvl-warn">WARN </span><span class="id">12993</span><span class="punct">: </span><span class="event">event=no_image</span> chat has 0 messages - check the account lookup</div>
+      <div class="line"><span class="ts">2026-11-12 11:37:05,431 </span><span class="lvl lvl-info">INFO </span><span class="id">12994</span><span class="punct">: </span><span class="st-ok">OK</span> — order id <span class="oid">3420026566347088</span> · S. Meenakshi</div>
+    </div>
+
+    <div class="foot">
+      <span class="caret">❯</span>
+      <span class="prompt"><span class="user">ordercart@shop-a</span><span class="colon">:</span><span class="tilde">~</span><span class="sigil">$</span></span>
+      <span class="cursor" aria-hidden="true"></span>
+      <span class="foot-right">
+        <span class="count">1,204 lines</span>
+        <span class="tail">tail -f</span>
+        <span class="foot-sep">|</span>
+        <span class="state"><span class="dot"></span>running</span>
+        <span class="foot-sep">|</span>
+        <span class="clock">23:11</span>
+      </span>
+    </div>
+  </div>
+</body>
+
+</html>

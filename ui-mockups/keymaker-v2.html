@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyMaker — Meesho Guard licences</title>
+<style>
+  /* ============================================================
+     Token world: same values as ui/style.css (OrderCart / client_guard)
+     ============================================================ */
+  :root{
+    --page:#08090B; --shell:#0E1013; --rail:#14161A; --card:#191C22; --card2:#20242C;
+    --input:#1B1E24; --input2:#101317;
+    --hair:rgba(255,255,255,.09); --hair2:rgba(255,255,255,.055);
+    --ink:#E7EAF0; --ink2:#BDC4CE; --mut:#8A92A0; --faint:#5C6270;
+    --blue:#3B82F6; --blue-hi:#2F6FD8; --blue-tint:rgba(59,130,246,.13);
+    --ok:#3FB950; --ok-tint:rgba(63,185,80,.13);
+    --warn:#D29922; --warn-tint:rgba(210,153,34,.13);
+    --bad:#F85149; --bad-tint:rgba(248,81,73,.13);
+    --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+    --row:34px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.45;
+    background:var(--page);color:var(--ink);overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font:inherit}
+  svg{display:block;flex:none}
+  ::placeholder{color:var(--faint)}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:6px}
+  kbd{font-family:var(--mono);font-size:9.5px;color:var(--ink2);background:var(--rail);
+      border:1px solid var(--hair);border-radius:4px;padding:1px 5px}
+
+  /* ============================================================ header */
+  header{
+    height:52px;flex:none;display:flex;align-items:center;gap:11px;padding:0 14px;
+    background:var(--shell);border-bottom:1px solid var(--hair);
+  }
+  .mark{width:29px;height:29px;border-radius:8px;flex:none;display:grid;place-items:center;
+        background:linear-gradient(140deg,#1D4ED8,#3B82F6);color:#fff;
+        box-shadow:0 0 0 1px rgba(255,255,255,.08) inset}
+  .brand{min-width:0}
+  .brand b{display:block;font-size:14px;font-weight:650;letter-spacing:.1px;line-height:1.2;
+           white-space:nowrap}
+  .brand span{display:block;font-size:10.5px;color:var(--faint);line-height:1.3;
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand .k{font-family:var(--mono);color:var(--mut);letter-spacing:.3px}
+  .grow{flex:1}
+
+  .chip{display:flex;align-items:center;gap:7px;height:29px;padding:0 10px;
+        background:var(--rail);border:1px solid var(--hair);border-radius:7px;
+        font-family:var(--mono);font-size:11px;color:var(--mut);white-space:nowrap}
+  .chip .lbl{font-family:"Segoe UI";font-size:10px;letter-spacing:.5px;text-transform:uppercase;
+             color:var(--faint)}
+  .dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--mut)}
+  .dot.ok{background:var(--ok);box-shadow:0 0 5px rgba(63,185,80,.75)}
+  .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+
+  .btn{height:29px;padding:0 11px;border-radius:7px;background:var(--card2);
+       border:1px solid var(--hair);color:var(--ink2);font-size:11.5px;font-weight:500;
+       display:inline-flex;align-items:center;gap:6px;transition:background .12s,border-color .12s}
+  .btn:hover{background:#272C35;color:var(--ink)}
+  .btn:active{transform:translateY(.5px)}
+  .btn.primary{background:var(--blue);border-color:transparent;color:#fff;font-weight:650;
+               justify-content:center}
+  .btn.primary:hover{background:var(--blue-hi);color:#fff}
+  .btn.primary.dirty{box-shadow:0 0 0 1px rgba(255,209,102,.55),0 0 18px -6px rgba(255,209,102,.5)}
+  .badge{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#FFD166;color:#3A2A00;
+         font-size:9.5px;font-weight:800;display:none;align-items:center;justify-content:center;
+         font-variant-numeric:tabular-nums;font-family:"Segoe UI"}
+  .badge.on{display:inline-flex}
+
+  /* ============================================================ shell grid */
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(520px,1fr) 384px;gap:12px;
+       padding:12px}
+  .panel{background:var(--card);border:1px solid var(--hair);border-radius:10px;
+         display:flex;flex-direction:column;min-height:0;overflow:hidden}
+
+  /* ============================================================ ledger */
+  .toolbar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 10px 9px 12px;
+           border-bottom:1px solid var(--hair2)}
+  .search{flex:1;display:flex;align-items:center;gap:7px;height:30px;padding:0 9px;min-width:0;
+          background:var(--input);border:1px solid var(--hair);border-radius:7px;
+          transition:border-color .12s}
+  .search:focus-within{border-color:var(--blue)}
+  .search svg{color:var(--faint)}
+  .search input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink);font-size:12.5px}
+  .search .slash{font-family:var(--mono);font-size:10px;color:var(--faint);
+                 border:1px solid var(--hair);border-radius:4px;padding:0 4px;line-height:15px}
+  .search:focus-within .slash{display:none}
+
+  .fchips{display:flex;align-items:center;gap:2px;background:var(--input2);
+          border:1px solid var(--hair2);border-radius:7px;padding:2px}
+  .fchip{height:24px;padding:0 9px;border-radius:5px;font-size:11px;color:var(--mut);
+         display:flex;align-items:center;gap:5px;transition:background .12s,color .12s}
+  .fchip:hover{color:var(--ink2)}
+  .fchip b{font-weight:600;color:var(--faint);font-variant-numeric:tabular-nums;font-size:10px}
+  .fchip.on{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--hair)}
+  .fchip.on b{color:var(--ink2)}
+
+  .tablewrap{flex:1;min-height:0;overflow:auto}
+  table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+  col.c-cust{width:auto} col.c-key{width:100px} col.c-pc{width:158px}
+  col.c-exp{width:92px}  col.c-left{width:84px} col.c-st{width:104px}
+  thead th{position:sticky;top:0;z-index:2;background:var(--card);text-align:left;
+           font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+           color:var(--faint);padding:6px 10px;border-bottom:1px solid var(--hair)}
+  thead th.r{text-align:right}
+  tbody td{height:var(--row);padding:0 10px;font-size:12.5px;border-bottom:1px solid var(--hair2);
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+  tbody tr{cursor:default}
+  tbody tr:hover td{background:rgba(255,255,255,.026)}
+  tbody tr.sel td{background:var(--blue-tint)}
+  tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--blue)}
+  .who{display:flex;align-items:baseline;gap:7px;min-width:0}
+  .who b{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+  .who span{font-size:10.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;flex:none;max-width:52%}
+  td.mono{font-family:var(--mono);font-size:11.5px;color:var(--ink2);letter-spacing:.2px}
+  td.mono.dim{color:var(--faint)}
+  td.num{font-variant-numeric:tabular-nums;color:var(--mut);text-align:right}
+  td.num.hot{color:var(--warn)} td.num.dead{color:var(--bad)}
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
+  .st i{width:5px;height:5px;border-radius:50%}
+  .st.ok{color:var(--ok)}   .st.ok i{background:var(--ok)}
+  .st.warn{color:var(--warn)} .st.warn i{background:var(--warn)}
+  .st.bad{color:var(--bad)}  .st.bad i{background:var(--bad)}
+  .st.new{color:#7CA9F8}     .st.new i{background:#7CA9F8}
+  .empty[hidden]{display:none}
+  .empty{display:grid;place-items:center;gap:6px;padding:60px 20px;text-align:center;color:var(--faint)}
+  .empty b{font-size:12.5px;color:var(--mut);font-weight:600}
+  .empty span{font-size:11.5px}
+
+  /* ============================================================ side panel */
+  aside{display:flex;flex-direction:column;min-height:0}
+  .tabs{flex:none;display:flex;gap:2px;padding:8px 8px 0;background:var(--card);
+        border-bottom:1px solid var(--hair)}
+  .tab{height:30px;padding:0 12px;border-radius:7px 7px 0 0;font-size:11.5px;font-weight:600;
+       color:var(--mut);display:flex;align-items:center;gap:6px;position:relative;top:1px;
+       border:1px solid transparent;border-bottom:0}
+  .tab:hover{color:var(--ink2)}
+  .tab[aria-selected="true"]{background:var(--card);color:var(--ink);
+       border-color:var(--hair);border-bottom:1px solid var(--card)}
+  .tab .pip{width:5px;height:5px;border-radius:50%;background:var(--blue)}
+
+  .pane{flex:1;min-height:0;display:none;flex-direction:column}
+  .pane.on{display:flex}
+  .pane .scroll{flex:1;min-height:0;overflow:auto;padding:13px}
+  .pane .stack{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+
+  .seclabel{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
+            color:var(--faint);display:flex;align-items:center;gap:8px;margin-bottom:11px}
+  .seclabel::after{content:"";flex:1;height:1px;background:var(--hair2)}
+
+  .fld{margin-bottom:11px}
+  .fld > label{display:flex;align-items:baseline;gap:6px;font-size:10.5px;color:var(--mut);
+               margin-bottom:5px}
+  .fld > label .hint{color:var(--faint);font-size:10px;margin-left:auto;font-variant-numeric:tabular-nums}
+  .inp{width:100%;height:33px;padding:0 10px;background:var(--input);border:1px solid var(--hair);
+       border-radius:7px;color:var(--ink);font-size:12.5px;outline:none;
+       transition:border-color .12s,box-shadow .12s}
+  .inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+  .inp.mono{font-family:var(--mono);font-size:13px;letter-spacing:.6px;text-transform:uppercase}
+  .inp.bad{border-color:rgba(248,81,73,.65)}
+
+  /* the PC ID is the one field that can be catastrophically wrong — give it weight */
+  .pcfield{position:relative}
+  .pcfield .inp{height:46px;font-size:16px;letter-spacing:1.4px;padding-right:96px;
+                font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .pcfield .verdict{position:absolute;right:6px;top:6px;bottom:6px;display:flex;align-items:center;
+                    gap:5px;padding:0 7px;border-radius:5px;font-size:10px;font-weight:700;
+                    letter-spacing:.4px;background:var(--input2);color:var(--faint);
+                    border:1px solid var(--hair2)}
+  .pcfield .verdict.ok{color:var(--ok);border-color:rgba(63,185,80,.35);background:var(--ok-tint)}
+  .pcfield .verdict.bad{color:var(--bad);border-color:rgba(248,81,73,.35);background:var(--bad-tint)}
+  .pcfield .msg{margin-top:5px;font-size:10.5px;color:var(--faint);min-height:14px}
+  .pcfield .msg.bad{color:var(--bad)}
+
+  .seg{display:flex;gap:4px;background:var(--input2);border:1px solid var(--hair2);
+       border-radius:7px;padding:3px}
+  .seg button{flex:1;height:27px;border-radius:5px;font-size:11.5px;font-weight:500;color:var(--mut);
+              display:flex;align-items:center;justify-content:center;transition:all .12s}
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--blue-tint);color:#8FB6FA;font-weight:650;
+                 box-shadow:inset 0 0 0 1px rgba(59,130,246,.45)}
+  .readout{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;
+           padding:7px 9px;border:1px dashed var(--hair);border-radius:7px;
+           font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+  .readout .l{font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+              color:var(--faint)}
+  .readout b{font-family:var(--mono);font-size:11.5px;color:var(--ink2);font-weight:600;
+             font-variant-numeric:tabular-nums}
+
+  .go{width:100%;height:36px;border-radius:8px;background:var(--blue);color:#fff;font-size:12.5px;
+      font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;
+      transition:background .12s,transform .08s}
+  .go:hover{background:var(--blue-hi)}
+  .go:active{transform:translateY(1px)}
+  .go[disabled]{background:var(--card2);color:var(--faint);cursor:not-allowed}
+  .go .hint{font-size:10px;font-weight:500;color:rgba(255,255,255,.65);
+            border:1px solid rgba(255,255,255,.28);border-radius:4px;padding:0 4px;line-height:15px}
+
+  /* the minted key — the one object worth looking at */
+  .keycard{padding:11px;border-radius:9px;background:var(--input2);
+           border:1px solid var(--hair);display:none}
+  .keycard.show{display:block;animation:pop .18s cubic-bezier(.23,1,.32,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}}
+  .keycard .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .signed{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;
+          letter-spacing:.7px;color:var(--ok)}
+  .signed i{width:5px;height:5px;border-radius:50%;background:var(--ok);
+            box-shadow:0 0 6px rgba(63,185,80,.9)}
+  .keycard .who2{font-size:10px;color:var(--faint);max-width:60%;overflow:hidden;
+                 text-overflow:ellipsis;white-space:nowrap}
+  .keyline{display:flex;gap:6px}
+  .keyval{flex:1;padding:10px 8px;border-radius:7px;background:var(--card);border:1px solid var(--hair);
+          font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.8px;text-align:center;
+          color:var(--ink);user-select:all;overflow:hidden;text-overflow:ellipsis}
+  .iconbtn{width:38px;border-radius:7px;background:var(--card2);border:1px solid var(--hair);
+           color:var(--ink2);display:grid;place-items:center;transition:all .12s}
+  .iconbtn:hover{background:#272C35;color:var(--ink)}
+  .iconbtn.done{background:var(--ok-tint);border-color:rgba(63,185,80,.5);color:var(--ok)}
+  .keynote{margin-top:7px;font-size:10px;color:var(--faint);text-align:center}
+
+  /* licence pane */
+  .dhead{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .avatar{width:32px;height:32px;border-radius:8px;background:var(--card2);border:1px solid var(--hair);
+          display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--ink2);flex:none}
+  .dhead .n{min-width:0}
+  .dhead .n b{display:block;font-size:13.5px;font-weight:650;overflow:hidden;
+              text-overflow:ellipsis;white-space:nowrap}
+  .dhead .n span{display:block;font-size:10.5px;color:var(--faint);font-family:var(--mono);
+                 overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dhead .st{margin-left:auto;flex:none}
+  .kvs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px}
+  .kv{background:var(--input);border:1px solid var(--hair);border-radius:7px;padding:6px 9px;min-width:0}
+  .kv .l{font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--faint)}
+  .kv .v{font-family:var(--mono);font-size:11.5px;color:var(--ink2);white-space:nowrap;
+         overflow:hidden;text-overflow:ellipsis}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .act{height:31px;border-radius:7px;font-size:11.5px;font-weight:600;display:flex;
+       align-items:center;justify-content:center;gap:6px;border:1px solid transparent;
+       transition:background .12s}
+  .act.ghost{background:var(--card2);border-color:var(--hair);color:var(--ink2)}
+  .act.ghost:hover{background:#272C35;color:var(--ink)}
+  .act.rev{background:transparent;border-color:rgba(248,81,73,.35);color:var(--bad)}
+  .act.rev:hover{background:var(--bad-tint)}
+  .act.restore{background:var(--ok-tint);border-color:rgba(63,185,80,.35);color:var(--ok)}
+  .act.wide{grid-column:1 / -1}
+  .nonesuch{display:grid;place-items:center;gap:7px;height:100%;padding:40px 26px;text-align:center}
+  .nonesuch .ico{width:34px;height:34px;border-radius:9px;background:var(--input2);
+                 border:1px solid var(--hair);display:grid;place-items:center;color:var(--faint)}
+  .nonesuch b{font-size:12.5px;font-weight:600;color:var(--ink2)}
+  .nonesuch p{font-size:11.5px;color:var(--faint);max-width:230px;line-height:1.5}
+
+  /* ============================================================ status bar */
+  footer{height:28px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;
+         background:var(--shell);border-top:1px solid var(--hair);font-size:10.5px;color:var(--mut)}
+  footer .msg{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  footer .right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+  footer .right .sep{width:1px;height:11px;background:var(--hair)}
+  footer.pending .dot{background:var(--warn)}
+  footer.ok .dot{background:var(--ok)} footer.bad .dot{background:var(--bad)}
+
+  @media (max-width:980px){
+    main{grid-template-columns:1fr;grid-template-rows:1fr auto}
+    aside{max-height:47vh}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2"/>
+      <path d="M16 7l3 3"/><path d="M13.5 9.5 16 12"/>
+    </svg>
+  </div>
+  <div class="brand">
+    <b>KeyMaker</b>
+    <span>Meesho Guard licences · signing key <span class="k">2fc4388e</span></span>
+  </div>
+  <div class="grow"></div>
+  <button class="chip" id="btn-gist" title="Open the Gist / repository settings">
+    <span class="lbl">Gist</span><span id="gist-id">a80ca055…472aa5b</span>
+    <span class="dot ok" id="gist-dot"></span>
+  </button>
+  <button class="btn" id="btn-sync" title="Re-read the published ledger (F5)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/>
+      <path d="M21 3v6h-6"/></svg>
+    Sync
+  </button>
+  <button class="btn" id="btn-git" title="Git settings">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3
+               1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3
+               l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1
+               0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7
+               1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7
+               0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5
+               1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    Settings
+  </button>
+  <button class="btn primary" id="btn-publish" title="Sign and publish the ledger (Ctrl+P)">
+    Publish<span class="badge" id="pub-badge">0</span>
+  </button>
+</header>
+
+<main>
+  <!-- ============================== ledger ============================== -->
+  <section class="panel">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" placeholder="Search customer, key or PC ID" autocomplete="off" spellcheck="false">
+        <span class="slash">/</span>
+      </div>
+      <div class="fchips" id="filters">
+        <button class="fchip on" data-f="all">All <b id="c-all">0</b></button>
+        <button class="fchip" data-f="warn">Expiring <b id="c-warn">0</b></button>
+        <button class="fchip" data-f="over">Expired <b id="c-over">0</b></button>
+        <button class="fchip" data-f="revoked">Revoked <b id="c-rev">0</b></button>
+      </div>
+    </div>
+
+    <div class="tablewrap" id="tablewrap">
+      <table>
+        <colgroup>
+          <col class="c-cust"><col class="c-key"><col class="c-pc">
+          <col class="c-exp"><col class="c-left"><col class="c-st">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Customer</th><th>Key</th><th>PC</th>
+            <th>Expires</th><th class="r">Days left</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>
+        <b>No licence matches “<span id="empty-q"></span>”</b>
+        <span>Clear the search or switch the filter back to All.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== side ============================== -->
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-mint" aria-selected="true" data-pane="mint">
+        <span class="pip"></span>Mint a key
+      </button>
+      <button class="tab" role="tab" id="tab-lic" aria-selected="false" data-pane="lic">
+        Licence <span id="tab-lic-name" style="color:var(--faint);font-weight:500"></span>
+      </button>
+    </div>
+
+    <!-- ---------------- mint ---------------- -->
+    <div class="pane on" id="pane-mint" role="tabpanel">
+      <div class="scroll">
+        <div class="seclabel">New licence</div>
+
+        <div class="fld">
+          <label for="m-name">Customer name</label>
+          <input class="inp" id="m-name" placeholder="e.g. Priya Sharma" autocomplete="off">
+        </div>
+
+        <div class="fld">
+          <label for="m-pc">Machine PC ID
+            <span class="hint" id="m-pc-len">0 / 12</span>
+          </label>
+          <div class="pcfield">
+            <input class="inp mono" id="m-pc" placeholder="OC-XXXX-XXXX-XXXX"
+                   autocomplete="off" spellcheck="false" maxlength="24">
+            <span class="verdict" id="m-pc-verdict">paste</span>
+          </div>
+          <div class="msg" id="m-pc-msg">The OC- code the customer's app shows under Settings → Licence.</div>
+        </div>
+
+        <div class="fld" style="margin-bottom:12px">
+          <label>Expiry</label>
+          <div class="seg" id="m-presets">
+            <button data-m="1">1 month</button>
+            <button data-m="3" class="on">3 months</button>
+            <button data-m="6">6 months</button>
+            <button data-m="12">1 year</button>
+            <button data-m="0">Lifetime</button>
+          </div>
+          <div class="readout"><span class="l">Expires</span><b id="m-date">—</b></div>
+        </div>
+
+        <div class="stack">
+          <button class="go" id="m-go">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span>Generate &amp; copy key</span>
+            <span class="hint">Ctrl+↵</span>
+          </button>
+        </div>
+
+        <div class="keycard" id="keycard">
+          <div class="top">
+            <span class="signed"><i></i>SIGNED · RSA-2048</span>
+            <span class="who2" id="key-who"></span>
+          </div>
+          <div class="keyline">
+            <div class="keyval" id="key-val"></div>
+            <button class="iconbtn" id="key-copy" title="Copy key (Ctrl+C)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="12" height="12" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <div class="keynote" id="key-note">Only this PC ID will accept it.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ---------------- licence ---------------- -->
+    <div class="pane" id="pane-lic" role="tabpanel">
+      <div class="nonesuch" id="lic-none">
+        <div class="ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+        </div>
+        <b>Nothing selected</b>
+        <p>Pick a row in the ledger to extend, rebind, revoke or delete that licence.</p>
+      </div>
+
+      <div class="scroll" id="lic-body" hidden>
+        <div class="dhead">
+          <div class="avatar" id="d-av">—</div>
+          <div class="n"><b id="d-name">—</b><span id="d-sub">—</span></div>
+          <span class="st ok" id="d-st"><i></i><span id="d-st-t">active</span></span>
+        </div>
+
+        <div class="kvs">
+          <div class="kv"><div class="l">Key</div><div class="v" id="d-key">—</div></div>
+          <div class="kv"><div class="l">Bound PC</div><div class="v" id="d-pc">—</div></div>
+          <div class="kv"><div class="l">Issued</div><div class="v" id="d-issued">—</div></div>
+          <div class="kv"><div class="l">Expires</div><div class="v" id="d-exp">—</div></div>
+        </div>
+
+        <div class="fld" style="margin-bottom:10px">
+          <label>Extend expiry</label>
+          <div class="seg">
+            <button class="ext" data-x="30">+30 d</button>
+            <button class="ext" data-x="90">+90 d</button>
+            <button class="ext" data-x="180">+6 m</button>
+            <button class="ext" data-x="365">+1 y</button>
+            <button class="ext" data-x="0">∞</button>
+          </div>
+        </div>
+
+        <div class="fld" style="margin-bottom:2px">
+          <label for="d-notes">Notes</label>
+          <input class="inp" id="d-notes" placeholder="e.g. paid ₹499 UPI, 12-11" autocomplete="off">
+        </div>
+
+        <div class="acts">
+          <button class="act ghost" id="d-copy">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="12" height="12" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy key
+          </button>
+          <button class="act ghost" id="d-rebind">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L11.8 5.2"/>
+              <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+            Rebind
+          </button>
+          <button class="act rev" id="d-toggle">Revoke</button>
+          <button class="act ghost" id="d-del" style="color:var(--bad)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer id="sbar">
+  <span class="dot" id="sb-dot"></span>
+  <span class="msg" id="sb-msg">Ready</span>
+  <span class="right">
+    <span id="sb-count">—</span>
+    <span class="sep"></span>
+    <span><kbd>/</kbd> search &nbsp; <kbd>↑↓</kbd> move &nbsp; <kbd>Ctrl</kbd>+<kbd>↵</kbd> mint
+      &nbsp; <kbd>Ctrl</kbd>+<kbd>P</kbd> publish</span>
+  </span>
+</footer>
+
+<script>
+/* ============================================================
+   KeyMaker v2 — mockup. Data shapes mirror msguard/ledger.py:
+   key / key_hint / pc_id / customer / expiry / status / issued_at / notes
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+
+const fmtD = d => d instanceof Date
+  ? `${String(d.getDate()).padStart(2,"0")}-${String(d.getMonth()+1).padStart(2,"0")}-${d.getFullYear()}`
+  : d;
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const addM = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
+const days  = d => Math.round((d - TODAY) / DAY);
+const initials = n => (n || "?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
+
+/* ---------------- sample ledger ---------------- */
+const ALPHA = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
+const grp = () => Array.from({length: 4}, () => ALPHA[Math.floor(Math.random()*ALPHA.length)]).join("");
+const newKey = () => ["MSH", grp(), grp(), grp(), grp()].join("-");
+const hintOf = k => "…" + k.slice(-4);
+
+let rows = [
+  {customer:"Priya Sharma", key:"MSH-7K2Q-9XMP-4T6Z-B8ND", pc:"OC-3F9A-88C2-41D7", expiry:addD(TODAY,112), issued:addD(TODAY,-253), notes:"renewed 2nd time", status:"active"},
+  {customer:"Kavya Reddy",  key:"MSH-4R8N-P3WV-7HQC-2XJD", pc:"OC-91B4-E0C7-5A22", expiry:addD(TODAY,6),   issued:addD(TODAY,-359), notes:"changed phone",    status:"active"},
+  {customer:"Sunil Mehta",  key:"MSH-8WDK-2MFA-5NQP-9TRB", pc:"OC-77C2-D119-3E48", expiry:addD(TODAY,190), issued:addD(TODAY,-175), notes:"refund requested", status:"revoked"},
+  {customer:"Deepa Nair",   key:"MSH-2XQF-6JHB-8KWD-3PVN", pc:"OC-45A8-19F3-B6D0", expiry:addD(TODAY,-12), issued:addD(TODAY,-377), notes:"",                 status:"active"},
+  {customer:"Arjun Patel",  key:"MSH-5TQB-9VXC-2KMF-7JWR", pc:"OC-A2D6-7C41-08FE", expiry:addD(TODAY,9),   issued:addD(TODAY,-356), notes:"asked for +1y",    status:"active"},
+  {customer:"Meera Iyer",   key:"MSH-9NPW-3KDT-6XHQ-4FBA", pc:"",                  expiry:addD(TODAY,365), issued:addD(TODAY,-2),   notes:"awaiting PC ID",   status:"active"},
+  {customer:"Rahul Verma",  key:"MSH-3HJW-8PQN-5VRK-2MXT", pc:"OC-1E9C-4B87-D3A5", expiry:"lifetime",      issued:addD(TODAY,-720), notes:"reseller",         status:"active"},
+  {customer:"Anjali Gupta", key:"MSH-6MKD-4WXB-9TPQ-7HFN", pc:"OC-B8F2-6E30-9C71", expiry:addD(TODAY,45),  issued:addD(TODAY,-320), notes:"new shop",         status:"active"}
+];
+
+let sel = 1, filter = "all", months = 3, dirty = 0, minted = null;
+
+/* ---------------- derived state ---------------- */
+function state(r){
+  if (r.status === "revoked") return "revoked";
+  if (r.expiry === "lifetime") return "lifetime";
+  const d = days(r.expiry);
+  if (d < 0) return "expired";
+  if (d <= 14) return "expiring";
+  return "active";
+}
+function leftText(r){
+  if (r.expiry === "lifetime") return "—";
+  const d = days(r.expiry);
+  return d < 0 ? `${-d} d ago` : `${d} d`;
+}
+const ST = {
+  active:  {cls:"ok",   label:"active"},
+  lifetime:{cls:"ok",   label:"lifetime"},
+  expiring:{cls:"warn", label:"expiring"},
+  expired: {cls:"bad",  label:"expired"},
+  revoked: {cls:"bad",  label:"revoked"},
+  fresh:   {cls:"new",  label:"new"}
+};
+
+/* ---------------- status bar ---------------- */
+function say(msg, tone){
+  $("sb-msg").textContent = msg;
+  $("sbar").className = tone || "";
+  $("sbar").className = tone || "";
+  $("sb-dot").className = "dot " + (tone || "");
+}
+function markDirty(n = 1){
+  dirty += n;
+  $("pub-badge").textContent = dirty;
+  $("pub-badge").classList.add("on");
+  $("btn-publish").classList.add("dirty");
+}
+
+/* ---------------- table ---------------- */
+function visible(){
+  const q = $("q").value.trim().toLowerCase();
+  return rows.filter(r => {
+    const s = state(r);
+    const okF =
+      filter === "all"     ? true :
+      filter === "warn"    ? s === "expiring" :
+      filter === "over"    ? s === "expired" :
+      filter === "revoked" ? s === "revoked" : true;
+    if (!okF) return false;
+    if (!q) return true;
+    return (r.customer + " " + r.key + " " + r.pc).toLowerCase().includes(q);
+  });
+}
+
+function drawTable(){
+  const tb = $("rows");
+  tb.textContent = "";
+  const view = visible();
+
+  view.forEach(r => {
+    const idx = rows.indexOf(r), s = state(r);
+    const tr = document.createElement("tr");
+    if (idx === sel) tr.className = "sel";
+
+    const tdCust = document.createElement("td");
+    const who = document.createElement("div");
+    who.className = "who";
+    const b = document.createElement("b"); b.textContent = r.customer;
+    who.appendChild(b);
+    if (r.notes){
+      const n = document.createElement("span"); n.textContent = r.notes; who.appendChild(n);
+    }
+    tdCust.appendChild(who);
+
+    const tdKey = document.createElement("td");
+    tdKey.className = "mono"; tdKey.textContent = hintOf(r.key);
+
+    const tdPc = document.createElement("td");
+    tdPc.className = "mono" + (r.pc ? "" : " dim");
+    tdPc.textContent = r.pc || "unbound";
+
+    const tdExp = document.createElement("td");
+    tdExp.className = "mono";
+    tdExp.style.color = "var(--mut)";
+    tdExp.textContent = r.expiry === "lifetime" ? "never" : fmtD(r.expiry);
+
+    const tdLeft = document.createElement("td");
+    tdLeft.className = "num" + (s === "expired" ? " dead" : s === "expiring" ? " hot" : "");
+    tdLeft.textContent = leftText(r);
+
+    const tdSt = document.createElement("td");
+    const st = document.createElement("span");
+    const meta = r._fresh ? ST.fresh : ST[s];
+    st.className = "st " + meta.cls;
+    st.appendChild(document.createElement("i"));
+    st.appendChild(document.createTextNode(meta.label));
+    tdSt.appendChild(st);
+
+    tr.append(tdCust, tdKey, tdPc, tdExp, tdLeft, tdSt);
+    tr.addEventListener("click", () => { sel = idx; drawTable(); drawDetail(); setPane("lic"); });
+    tr.addEventListener("dblclick", () => { copyText(r.key); say(`Copied ${r.key} for ${r.customer}.`, "ok"); });
+    tb.appendChild(tr);
+  });
+
+  $("empty").hidden = view.length !== 0;   // hide when there ARE rows
+  $("empty-q").textContent = $("q").value.trim();
+
+  const c = k => rows.filter(k).length;
+  $("c-all").textContent  = rows.length;
+  $("c-warn").textContent = c(r => state(r) === "expiring");
+  $("c-over").textContent = c(r => state(r) === "expired");
+  $("c-rev").textContent  = c(r => state(r) === "revoked");
+
+  const live = c(r => ["active","lifetime","expiring"].includes(state(r)));
+  $("sb-count").textContent =
+    `${rows.length} licences · ${live} valid · ${c(r => state(r) === "expiring")} expiring · ` +
+    `${c(r => ["expired","revoked"].includes(state(r)))} dead`;
+}
+
+/* ---------------- detail ---------------- */
+function drawDetail(){
+  const r = rows[sel];
+  $("tab-lic-name").textContent = r ? "· " + r.customer.split(" ")[0] : "";
+
+  if (!r){
+    $("lic-none").hidden = false;
+    $("lic-body").hidden = true;
+    return;
+  }
+  $("lic-none").hidden = true;
+  $("lic-body").hidden = false;
+
+  const s = state(r), meta = r._fresh ? ST.fresh : ST[s];
+  $("d-av").textContent = initials(r.customer);
+  $("d-name").textContent = r.customer;
+  $("d-sub").textContent = `${hintOf(r.key)} · issued ${fmtD(r.issued)}`;
+  $("d-st").className = "st " + meta.cls;
+  $("d-st-t").textContent = meta.label;
+  $("d-key").textContent = r.key;
+  $("d-key").title = r.key;
+  $("d-pc").textContent = r.pc || "not bound";
+  $("d-issued").textContent = fmtD(r.issued);
+  $("d-exp").textContent = r.expiry === "lifetime" ? "never" : fmtD(r.expiry);
+  if (document.activeElement !== $("d-notes")) $("d-notes").value = r.notes || "";
+
+  const revoked = r.status === "revoked";
+  $("d-toggle").textContent = revoked ? "Restore" : "Revoke";
+  $("d-toggle").className = "act " + (revoked ? "restore" : "rev");
+}
+
+/* ---------------- panes ---------------- */
+function setPane(which){
+  $("pane-mint").classList.toggle("on", which === "mint");
+  $("pane-lic").classList.toggle("on", which === "lic");
+  $("tab-mint").setAttribute("aria-selected", String(which === "mint"));
+  $("tab-lic").setAttribute("aria-selected", String(which === "lic"));
+}
+$("tab-mint").onclick = () => setPane("mint");
+$("tab-lic").onclick  = () => setPane("lic");
+
+/* ---------------- PC ID validation ---------------- */
+/* Accepts the display form (12 or 16 hex chars, any dashes/spaces/case)
+   and normalises to OC-XXXX-XXXX-XXXX[ -XXXX ] on blur.               */
+const HEX = /[^0-9A-F]/g;
+function pcDigits(v){ return (v || "").toUpperCase().replace(/^OC-?/,"").replace(HEX,""); }
+function pcFormat(d){
+  if (d.length === 12) return "OC-" + d.match(/.{4}/g).join("-");
+  if (d.length === 16) return "OC-" + d.match(/.{4}/g).join("-");
+  return "";
+}
+function pcCheck(){
+  const raw = pcDigits($("m-pc").value);
+  const v = $("m-pc-verdict"), m = $("m-pc-msg"), f = $("m-pc");
+  $("m-pc-len").textContent = `${raw.length} / 12`;
+
+  if (!raw.length){
+    v.className = "verdict"; v.textContent = "paste";
+    m.className = "msg";
+    m.textContent = "The OC- code the customer's app shows under Settings → Licence.";
+    f.classList.remove("bad");
+    return false;
+  }
+  const ok = raw.length === 12 || raw.length === 16;
+  if (ok){
+    v.className = "verdict ok"; v.textContent = "valid";
+    m.className = "msg";
+    m.textContent = pcFormat(raw) + " — this key will refuse every other PC.";
+    f.classList.remove("bad");
+    return true;
+  }
+  v.className = "verdict bad"; v.textContent = raw.length + "/12";
+  m.className = "msg bad";
+  m.textContent = raw.length < 12
+    ? `Needs ${12 - raw.length} more character${12 - raw.length === 1 ? "" : "s"} — the ID is 12 hex digits.`
+    : "Too long — that is not a PC ID. It is 12 hex digits (16 for older installs).";
+  f.classList.add("bad");
+  return false;
+}
+$("m-pc").addEventListener("input", () => {
+  const d = pcDigits($("m-pc").value);
+  if (d.length > 16) $("m-pc").value = pcFormat(d.slice(0,16));
+  pcCheck();
+});
+$("m-pc").addEventListener("blur", () => {
+  const d = pcDigits($("m-pc").value);
+  $("m-pc").value = pcFormat(d);
+  pcCheck();
+});
+
+/* ---------------- expiry presets ---------------- */
+$("m-presets").addEventListener("click", e => {
+  const b = e.target.closest("button[data-m]");
+  if (!b) return;
+  [...$("m-presets").children].forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  months = Number(b.dataset.m);
+  drawExpiry();
+});
+function drawExpiry(){
+  const d = months === 0 ? null : addM(TODAY, months);
+  $("m-date").textContent = d
+    ? `${fmtD(d)} · ${days(d)} days`
+    : "never · lifetime";
+}
+
+/* ---------------- mint ---------------- */
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(()=>{});
+  else {
+    const ta = document.createElement("textarea");
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(_) {}
+    ta.remove();
+  }
+}
+
+$("m-go").onclick = () => {
+  const name = $("m-name").value.trim();
+  const pcOk = pcCheck();
+  if (!name){ $("m-name").focus(); say("Give the customer a name first.", "bad"); return; }
+  if (!pcOk && pcDigits($("m-pc").value).length){ $("m-pc").focus(); say("That PC ID is not complete — 12 hex digits.", "bad"); return; }
+
+  const pc = pcFormat(pcDigits($("m-pc").value));
+  const key = newKey();
+  const row = {
+    customer: name, key, pc,
+    expiry: months === 0 ? "lifetime" : addM(TODAY, months),
+    issued: TODAY, notes: "", status: "active", _fresh: true
+  };
+  rows.unshift(row);
+  rows.forEach(r => { if (r !== row) delete r._fresh; });
+  sel = 0; minted = key;
+
+  drawTable(); drawDetail();
+  $("keycard").classList.add("show");
+  $("key-val").textContent = key;
+  $("key-who").textContent = name + (pc ? " · " + pc : "");
+  $("key-note").textContent = pc
+    ? "Send it to the customer — it only unlocks " + pc + "."
+    : "No PC ID yet — it will not unlock anything until you rebind it.";
+
+  copyText(key);
+  markDirty();
+  say(`Minted ${key} for ${name} — copied to the clipboard. Publish to deliver it.`, "ok");
+  $("keycard").scrollIntoView({block:"nearest", behavior:"smooth"});
+};
+
+$("key-copy").onclick = () => {
+  if (!minted) return;
+  copyText(minted);
+  const b = $("key-copy");
+  b.classList.add("done");
+  setTimeout(() => b.classList.remove("done"), 1100);
+  say("Key copied.", "ok");
+};
+
+/* ---------------- detail actions ---------------- */
+document.querySelectorAll(".ext").forEach(b => b.onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  const n = Number(b.dataset.x);
+  if (n === 0) r.expiry = "lifetime";
+  else r.expiry = addD(r.expiry === "lifetime" ? TODAY : r.expiry, n);
+  markDirty(); drawTable(); drawDetail();
+  say(`${r.customer} now expires ${r.expiry === "lifetime" ? "never" : fmtD(r.expiry)} — Publish to apply.`, "warn");
+});
+
+$("d-copy").onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  copyText(r.key);
+  say(`Copied ${r.key} for ${r.customer}.`, "ok");
+};
+
+$("d-rebind").onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  if (r.pc){                       // a rebind always needs a new PC ID from the customer
+    const fresh = "OC-58D1-2A9F-77C4";
+    r.pc = fresh;
+  } else {
+    r.pc = "OC-58D1-2A9F-77C4";
+  }
+  markDirty(); drawTable(); drawDetail();
+  say(`Rebound ${r.customer} to ${r.pc} — the old PC locks at its next check.`, "warn");
+};
+
+$("d-toggle").onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  r.status = r.status === "revoked" ? "active" : "revoked";
+  markDirty(); drawTable(); drawDetail();
+  say(`${r.customer} is ${r.status} — Publish to enforce.`, r.status === "revoked" ? "bad" : "ok");
+};
+
+$("d-del").onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  if (!$("d-del").dataset.armed){
+    $("d-del").dataset.armed = "1";
+    $("d-del").textContent = "Delete — sure?";
+    say(`Deleting removes ${r.customer} from the signed list. Click again to confirm.`, "bad");
+    setTimeout(() => { delete $("d-del").dataset.armed; if (rows[sel]) drawDetail(); }, 4000);
+    return;
+  }
+  delete $("d-del").dataset.armed;
+  rows.splice(sel, 1);
+  sel = Math.min(sel, rows.length - 1);
+  markDirty(); drawTable(); drawDetail(); setPane("lic");
+  say(`Deleted ${r.customer}'s licence — Publish to make it final.`, "bad");
+};
+
+$("d-notes").addEventListener("change", e => {
+  const r = rows[sel]; if (!r) return;
+  r.notes = e.target.value;
+  markDirty(); drawTable();
+});
+
+/* ---------------- search / filters ---------------- */
+$("q").addEventListener("input", drawTable);
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest(".fchip"); if (!b) return;
+  [...$("filters").children].forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  filter = b.dataset.f;
+  drawTable();
+});
+
+/* ---------------- publish / sync ---------------- */
+$("btn-publish").onclick = () => {
+  const n = rows.length;
+  dirty = 0;
+  $("pub-badge").classList.remove("on");
+  $("btn-publish").classList.remove("dirty");
+  rows.forEach(r => delete r._fresh);
+  drawTable(); drawDetail();
+  say(`Published ${n} rows — signed, verified, committed. Every app sees it at its next check.`, "ok");
+};
+$("btn-sync").onclick = () => say(`Synced from the Gist — ${rows.length} licences, nothing changed.`, "");
+$("btn-git").onclick  = () => say("Git settings: repository, branch, Gist id and token.", "");
+$("btn-gist").onclick = () => say("Opening the secret Gist in the browser…", "");
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener("keydown", e => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){
+    e.preventDefault(); setPane("mint"); $("m-go").click(); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p"){
+    e.preventDefault(); $("btn-publish").click(); return;
+  }
+  if (e.key === "F5"){ e.preventDefault(); $("btn-sync").click(); return; }
+  if (e.key === "/" && !typing){
+    e.preventDefault(); $("q").focus(); $("q").select(); return;
+  }
+  if (e.key === "Escape" && typing){ document.activeElement.blur(); return; }
+
+  if (!typing && (e.key === "ArrowDown" || e.key === "ArrowUp")){
+    e.preventDefault();
+    const view = visible(); if (!view.length) return;
+    const cur = view.findIndex(r => rows.indexOf(r) === sel);
+    const next = e.key === "ArrowDown"
+      ? Math.min(view.length - 1, cur < 0 ? 0 : cur + 1)
+      : Math.max(0, cur < 0 ? 0 : cur - 1);
+    sel = rows.indexOf(view[next]);
+    drawTable(); drawDetail(); setPane("lic");
+    const el = $("rows").children[next];
+    if (el) el.scrollIntoView({block:"nearest"});
+  }
+});
+
+/* ---------------- boot ---------------- */
+drawExpiry();
+drawTable();
+drawDetail();
+setPane("mint");
+say("Ready — 8 licences. Mint a key, or pick a row to manage it.", "");
+</script>
+</body>
+</html>

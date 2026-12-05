@@ -1,0 +1,272 @@
+whatsapp_api:
+  provider: neonize
+  base_url: http://localhost:3001
+  api_key: ""
+  session_name: default
+  accounts:
+  - name: default
+    label: Personal
+    enabled: true
+  # Map an internal id to a WhatsApp chat name that is NOT the id itself
+  # (only needed when a chat was named after the customer).  Empty by default.
+  chat_name_overrides: {}
+timeouts:
+  api_call: 30
+  media_download: 120
+ocr:
+  upscale_factor: 1
+  lens_timeout: 15
+  lens_retries: 2
+  lens_retry_backoff: 0.5
+  jpeg_quality: 90
+  max_pixels: 1500000
+  max_dimension: 1600
+  focus_pass: true
+  focus_ratio: 0.45
+  # Reuse an earlier Lens read of the same image (Reprocess runs become
+  # near-instant).  Entries live in assets/.ocr_cache/.
+  cache: true
+  # Local-first Windows.Media.Ocr fast path (Lens fallback).  The two guard
+  # bounds: a labelled cropped id of win_ocr_min_digits+ (6) digits is trusted
+  # locally; win_ocr_max_digits must not exceed extraction.max_labelled_id_digits
+  # (19), because the parser never emits a longer labelled id.
+  win_ocr: true
+  skip_lens_on_empty_local: true
+  win_ocr_min_digits: 6
+  win_ocr_max_digits: 19
+extraction:
+  order_id_regex_primary: (?<!\d)(\d{15,19})(?:_\d+)?(?!\d)
+  order_id_regex_generic: \b\d{6,20}\b
+  pin_code_regex: \b\d{6}\b
+  phone_regex: \b[6-9]\d{9}\b
+  order_id_labels:
+  - Sub OrderID
+  - Sub Order ID
+  - Sub-Order No
+  - Sub Order No
+  - Order ID
+  - Order No
+  - Order Number
+  - OrderId
+  - 'Order #'
+  - Order#
+  - Order I'd
+  - Order I’d
+  - 'Order:'
+  - ऑर्डर आईडी
+  - ऑर्डर संख्या
+  - ऑर्डर नंबर
+  - ऑर्डर नं
+  - 'ऑर्डर #'
+  - 'ऑर्डर:'
+  - आर्डर आईडी
+  - आर्डर
+  - ஆர்டர் ஐடி
+  - ஆர்டர் எண்
+  - 'ஆர்டர் #'
+  - 'ஆர்டர்:'
+  - ఆర్డర్ ఐడి
+  - ఆర్డర్ ఐడీ
+  - ఆర్డర్ నంబర్
+  - 'ఆర్డర్ #'
+  - 'ఆర్డర్:'
+  - অর্ডার আইডি
+  - অর্ডার নম্বর
+  - অর্ডার নং
+  - 'অর্ডার #'
+  - 'অর্ডার:'
+  name_labels:
+  - Customer Name
+  - Name
+  - Ship to
+  - Deliver to
+  - Receiver
+  - Sold to
+  - Delivery Address
+  - Customer
+  - ग्राहक
+  - பெயர்
+  - పేరు
+  - নাম
+  address_labels:
+  - Address
+  - Shipping Address
+  - Deliver to
+  - Delivery Address
+  - डिलीवरी का पता
+  - डिलीवरी पता
+  - शिपिंग पता
+  - पता
+  - டெலிவரி முகவரி
+  - விநியோக முகவரி
+  - முகவரி
+  - డెలివరీ అడ్రసు
+  - డెలివరీ చిరునామా
+  - చిరునామా
+  - ডেলিভারি ঠিকানা
+  - ডেলিভারি অ্যাড্রেস
+  - ঠিকানা
+  ignore_words:
+  - Meesho
+  - Flipkart
+  - Amazon
+  - Invoice
+  - Order
+  - Address
+  - Change
+  - Supplier
+  non_order_labels:
+  - SKU
+  - Model No
+  - Model
+  - Style
+  - Item No
+  - Item Code
+  - Product Code
+  - Product ID
+  - Qty
+  - Quantity
+  - Size
+  - MRP
+  - AWB
+  - Tracking
+  - Invoice No
+  - GST
+  - HSN
+  eta_labels:
+  - ETA
+  - Expected
+  - Arriving
+  - Ship by
+  - Delivery
+  order_id_truncate_length: 0
+  order_id_truncate_from: first
+  multi_order_output: true
+  truncated_id_min_digits: 6
+  cropped_id_is_complete: true
+  collect: single
+  min_unlabelled_id_digits: 16
+  max_unlabelled_id_digits: 19
+  list_page_max_candidates: 3
+  require_order_id_label: true
+  full_id_min_digits: 16
+  max_labelled_id_digits: 19
+  partial_id_prefix: true
+  reject_patterns:
+    phone: true
+    pin: true
+    price: true
+    date: true
+    product: true
+    eta: true
+    concatenation: true
+  text_message_limit: 50
+  address_max_chars: 400
+  truncated_min_digits: 1
+  truncated_max_digits: 20
+output:
+  default_file: orders.csv
+  date_format: '%Y-%m-%d %H:%M:%S'
+  # The seller's Notepad++ master list.  Empty = no master list is written.
+  notepad_file: ''
+  notepad_mode: append
+  notepad_add_missing_lines: false
+processing:
+  # No artificial pause: the chat pool already overlaps the slow parts.
+  delay_between_chats: 0
+  max_retries: 3
+  retry_backoff: 2.0
+  max_messages_per_chat: 50
+  max_images_per_chat: 0
+  # How many pictures of one chat are OCR'd at the same time (1 = serial).
+  # The Google Lens call is a network round-trip, so 2-4 hides most of the
+  # latency of a chat with several screenshots.  Higher values raise the
+  # burst load on Lens and give diminishing returns.
+  ocr_workers: 4
+  # How many chats are scanned at the same time (1 = serial).  Each chat
+  # still OCRs its pictures with the pool above; all Lens calls share the
+  # same ocr_workers budget, so this never multiplies the load on Lens.
+  # 2-4 overlaps the WhatsApp lookups / downloads of several chats; 4 is a
+  # good default and matches the Lens budget above.
+  chat_workers: 4
+
+# Auto reply (see auto_reply/README.md).  The linked number is dedicated to
+# the business: a plain phone-number chat gets these templates, a saved name
+# and an internal-id chat stay silent.  Enable from Settings → Auto reply.
+auto_reply:
+  enabled: false
+  ask_order_id: |-
+    👉After  order on Meesho please send details with in 30 minutes 🚨
+    👉please Send 18 digit order ID number Screenshot.
+
+
+    👉मीशो पर ऑर्डर देने के बाद कृपया 30 मिनट के अंदर विवरण भेजें
+
+    👉कृपया 18 अंकों का ऑर्डर आईडी नंबर स्क्रीनशॉट भेजें।
+
+    📌 Please do not call just message only.
+    We will reply 1-3 hours ✅️
+    Thanks 😊
+  order_confirmed: "Order confirmed ✅ Thank you!"
+  # Send the id the OCR read as its own message before the confirmation.
+  send_order_id_first: true
+  # Confirm only when the order screenshot *and* the frame photo are in.
+  require_frame_photo: true
+  # Typed order IDs are rejected with this example screenshot + caption.
+  example_reject_image: ""
+  reject_caption: "Please send order id number screenshot"
+  # Optional MiniLM intent layer. Off until a model backend is chosen;
+  # with no backend the keyword fallback is used.
+  intent_enabled: false
+  intent_model: "paraphrase-multilingual-MiniLM-L12-v2"
+  intent_threshold: 0.55
+  ack_sent: "Got it — checking your order, thanks!"
+  price_reply: "The price is as shown on your Meesho order screen — please send its screenshot."
+  delivery_reply: "Delivery details are on your Meesho order screen — please share its screenshot."
+  thanks_reply: "You're welcome! 😊"
+  example_image: ""
+  min_delay_seconds: 4
+  max_delay_seconds: 20
+  long_delay_chance: 0.25
+  long_delay_max_seconds: 30
+  gap_after_text_seconds: 1.2
+  max_replies_per_chat: 3
+  cooldown_seconds: 300
+  ask_on_text_only: true
+  # Wait for the customer's order screenshot this long before asking for it.
+  # Any new message cancels the pending ask while we check it.
+  ask_wait_seconds: 30
+  reply_to_named_contacts: false
+  reply_to_internal_ids: false
+
+# Online updates.  The portable build checks the public GitHub Releases
+# channel (updater.APP_VERSION against Annku-z00/OrderCart-Updates) and can
+# download + SHA-256 verify + install a newer portable ZIP in place.
+# The repo/branch keys below are only for the legacy source-checkout commit
+# check, where 'Update now' runs 'git pull --ff-only'.
+update:
+  enabled: true
+  repo: Annku-z00/OrderCart
+  branch: main
+  check_on_start: true
+
+# One-time, key-based licence activation (licence/).
+# The customer pastes an OC-XXXX-XXXX-XXXX key FROM THE SELLER'S KEYMAKER TOOL
+# once; the app binds it to this PC (state/licence.json) and re-checks it on
+# every start.  There is no username and no password.
+licence:
+  # The seller's Ed25519 public key (base64).  Copy the line from
+  # keymaker/public.key.  While this is empty the app runs unverified.
+  public_key: ''
+  # The signed licence ledger the seller publishes through git.  The app reads
+  # it on every start, so 'keymaker revoke' takes effect without a new build.
+  ledger_url: https://raw.githubusercontent.com/Annku-z00/OrderCart/main/keymaker/licenses.json
+  # true = refuse to run when the ledger cannot be reached (airtight, needs
+  # internet).  false = keep working offline; the expiry date is still a hard
+  # stop, and the app shows the offline state honestly.
+  require_online: false
+  # How many days a past-due licence may still run while the online check is
+  # unavailable (only used when require_online is false).
+  offline_grace_days: 7
+
+

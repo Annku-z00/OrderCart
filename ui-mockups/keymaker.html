@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KeyMaker — Meesho Guard licences (mockup)</title>
+<style>
+  /* ==== OrderCart token world (ui/style.css) ============================== */
+  :root{
+    --page:#08090B; --shell:#0E1013; --rail:#14161A; --card:#191C22; --card2:#20242C;
+    --input:#1B1E24; --hair:rgba(255,255,255,.095); --hair2:rgba(255,255,255,.05);
+    --ink:#E7EAF0; --ink2:#BDC4CE; --mut:#8A92A0; --faint:#5C6270;
+    --blue:#3B82F6; --blue-hi:#2F6FD8; --blue-tint:rgba(59,130,246,.14);
+    --ok:#3FB950; --ok-tint:rgba(63,185,80,.14);
+    --warn:#D29922; --warn-tint:rgba(210,153,34,.14);
+    --bad:#F85149; --bad-tint:rgba(248,81,73,.14);
+    --violet:#A78BFA; --violet-tint:rgba(167,139,250,.14);
+    --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,sans-serif;background:var(--page);color:var(--ink);
+    font-size:13px;overflow:hidden;-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  svg{display:block}
+  ::placeholder{color:var(--faint)}
+
+  /* ==== header ============================================================= */
+  .hdr{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;
+       background:var(--shell);border-bottom:1px solid var(--hair)}
+  .mark{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+        background:linear-gradient(135deg,#1D4ED8,#3B82F6);color:#fff;flex:none}
+  .hdr b{font-size:14.5px;font-weight:650;letter-spacing:.1px}
+  .hdr .sub{font-size:10.5px;color:var(--mut);margin-top:1px}
+  .hdr .sub .k{font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+  .spacer{flex:1}
+  .gist-chip{display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;
+             background:var(--rail);border:1px solid var(--hair);border-radius:7px;
+             font-family:var(--mono);font-size:11px;color:var(--ink2)}
+  .gist-chip i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .gist-chip .t{color:var(--faint);font-family:"Segoe UI";font-size:10.5px}
+  .btn{height:30px;padding:0 12px;border-radius:7px;background:var(--card2);
+       border:1px solid var(--hair);color:var(--ink2);font-size:11.5px;font-weight:500;
+       display:flex;align-items:center;gap:7px;transition:background .12s}
+  .btn:hover{background:#262B34}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:650}
+  .btn.primary:hover{background:var(--blue-hi)}
+  .btn.primary .dot-un{width:6px;height:6px;border-radius:50%;background:#FFD166}
+  .btn:active{transform:translateY(1px)}
+
+  /* ==== body grid ========================================================== */
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(560px,1.5fr) 396px;
+        gap:14px;padding:14px}
+
+  /* ==== left — the ledger table ============================================ */
+  .panel{background:var(--card);border:1px solid var(--hair);border-radius:10px;
+         display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .ptool{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
+  .search{flex:1;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;
+          background:var(--input);border:1px solid var(--hair);border-radius:7px}
+  .search svg{color:var(--faint);flex:none}
+  .search input{flex:1;background:none;border:0;outline:none;color:var(--ink);font:inherit;font-size:12.5px}
+  .count{font-size:11px;color:var(--mut);white-space:nowrap}
+  .count b{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
+  .fchip{height:26px;padding:0 10px;border-radius:13px;font-size:11px;color:var(--mut);
+         background:transparent;border:1px solid transparent;display:flex;align-items:center;gap:6px}
+  .fchip:hover{color:var(--ink2)}
+  .fchip.on{background:var(--card2);border-color:var(--hair);color:var(--ink)}
+  .fchip i{width:6px;height:6px;border-radius:50%}
+
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  thead th{position:sticky;top:0;background:var(--card);z-index:1;
+           font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+           color:var(--faint);text-align:left;padding:7px 10px;border-bottom:1px solid var(--hair)}
+  tbody td{padding:0 10px;height:36px;font-size:12.5px;border-bottom:1px solid var(--hair2);
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:rgba(255,255,255,.03)}
+  tbody tr.sel{background:var(--blue-tint);box-shadow:inset 2px 0 0 var(--blue)}
+  .c-cust{width:22%}   .c-key{width:24%}  .c-pc{width:20%}
+  .c-exp{width:13%}    .c-left{width:9%}  .c-st{width:12%}
+  td.mono{font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+  td.exp{color:var(--ink2);font-variant-numeric:tabular-nums}
+  td.left{font-variant-numeric:tabular-nums;color:var(--mut)}
+  tr.t-warn td.left{color:var(--warn)} tr.t-bad td.left{color:var(--bad)}
+  .cust b{font-weight:600;color:var(--ink)}
+  .cust .note{font-size:10.5px;color:var(--faint);margin-left:7px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;
+        padding:3px 9px;border-radius:11px}
+  .pill i{width:6px;height:6px;border-radius:50%}
+  .p-ok  {background:var(--ok-tint);color:var(--ok)}   .p-ok i{background:var(--ok)}
+  .p-warn{background:var(--warn-tint);color:var(--warn)}.p-warn i{background:var(--warn)}
+  .p-bad {background:var(--bad-tint);color:var(--bad)}  .p-bad i{background:var(--bad)}
+  .p-new {background:var(--blue-tint);color:#7CA9F8}   .p-new i{background:#7CA9F8}
+  .p-mut {background:rgba(255,255,255,.06);color:var(--mut)}.p-mut i{background:var(--mut)}
+  .empty{padding:34px 0;text-align:center;color:var(--faint);font-size:12px}
+
+  /* ==== right column — mint + detail ====================================== */
+  .rcol{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:14px}
+  .slabel{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
+          color:var(--faint);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .slabel .ln{flex:1;height:1px;background:var(--hair2)}
+
+  .fld{margin-bottom:10px}
+  .fld label{display:block;font-size:10.5px;color:var(--mut);margin-bottom:5px}
+  .inrow{display:flex;gap:6px}
+  .inp{flex:1;height:34px;padding:0 10px;background:var(--input);border:1px solid var(--hair);
+       border-radius:7px;color:var(--ink);font-size:12.5px;outline:none;min-width:0;
+       transition:border-color .12s}
+  .inp:focus{border-color:var(--blue)}
+  .inp.mono{font-family:var(--mono);font-size:12px;letter-spacing:.4px}
+  .inbtn{flex:none;width:34px;height:34px;border-radius:7px;background:var(--card2);
+         border:1px solid var(--hair);color:var(--ink2);display:grid;place-items:center}
+  .inbtn:hover{background:#262B34}
+
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .pre{height:30px;border-radius:7px;background:var(--input);border:1px solid var(--hair);
+       color:var(--ink2);font-size:11.5px;font-weight:500;display:flex;align-items:center;
+       justify-content:center;transition:all .12s}
+  .pre:hover{border-color:rgba(255,255,255,.2);color:var(--ink)}
+  .pre.on{background:var(--blue-tint);border-color:var(--blue);color:#7CA9F8;font-weight:650}
+  .datechip{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;
+            border-radius:7px;border:1px dashed var(--hair);color:var(--mut);font-size:11.5px;
+            font-variant-numeric:tabular-nums;margin-bottom:12px}
+  .datechip svg{color:var(--faint)}
+  .datechip b{color:var(--ink2);font-weight:600;font-family:var(--mono);font-size:11.5px}
+
+  .go{width:100%;height:38px;border-radius:8px;background:var(--blue);color:#fff;
+      font-size:12.5px;font-weight:650;display:flex;align-items:center;justify-content:center;
+      gap:8px;transition:background .12s}
+  .go:hover{background:var(--blue-hi)}
+  .go:active{transform:translateY(1px)}
+  .go.copied{background:var(--ok);color:#062B12}
+
+  /* the key chip — the hero object */
+  .keychip{margin-top:12px;background:#0A0C0F;border:1px solid var(--hair);border-radius:9px;
+           padding:12px 12px 10px;display:none}
+  .keychip.show{display:block;animation:pop .18s cubic-bezier(.23,1,.32,1)}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}}
+  .keymeta{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+  .signed{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;
+          color:var(--ok);letter-spacing:.6px}
+  .signed i{width:5px;height:5px;border-radius:50%;background:var(--ok);
+            box-shadow:0 0 6px rgba(63,185,80,.8)}
+  .keyval{display:flex;align-items:center;gap:8px}
+  .keyval .k{flex:1;font-family:var(--mono);font-size:15.5px;font-weight:700;color:var(--ink);
+             text-align:center;letter-spacing:.5px;padding:9px 6px;background:var(--input);
+             border:1px solid var(--hair);border-radius:7px}
+  .copybtn{flex:none;height:37px;padding:0 11px;border-radius:7px;background:var(--card2);
+           border:1px solid var(--hair);color:var(--ink2);font-size:11px;font-weight:600;
+           display:flex;align-items:center;gap:6px}
+  .copybtn:hover{background:#262B34}
+  .copybtn.flash{background:var(--ok-tint);border-color:var(--ok);color:var(--ok)}
+  .keynote{margin-top:7px;font-size:10.5px;color:var(--faint);text-align:center}
+
+  /* detail card */
+  .dhead{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .avatar{width:32px;height:32px;border-radius:8px;background:var(--card2);
+          border:1px solid var(--hair);display:grid;place-items:center;
+          font-weight:700;font-size:12px;color:var(--ink2)}
+  .dhead .who b{font-size:13.5px;font-weight:650;display:block}
+  .dhead .who span{font-size:10.5px;color:var(--mut)}
+  .dhead .pill{margin-left:auto}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kv{background:var(--input);border:1px solid var(--hair);border-radius:7px;
+      padding:7px 10px;min-width:0}
+  .kv .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);
+         font-weight:700;margin-bottom:3px}
+  .kv .v{font-family:var(--mono);font-size:12px;color:var(--ink2);white-space:nowrap;
+         overflow:hidden;text-overflow:ellipsis}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .notes{height:30px;width:100%;padding:0 10px;background:var(--input);border:1px solid var(--hair);
+         border-radius:7px;color:var(--ink);font-size:12px;outline:none}
+  .notes:focus{border-color:var(--blue)}
+  .acts{display:flex;gap:7px;margin-top:12px}
+  .act{flex:1;height:32px;border-radius:7px;font-size:11.5px;font-weight:600;
+       display:flex;align-items:center;justify-content:center;gap:6px}
+  .act.ghost{background:var(--card2);border:1px solid var(--hair);color:var(--ink2)}
+  .act.ghost:hover{background:#262B34}
+  .act.rev{background:var(--bad-tint);border:1px solid rgba(248,81,73,.35);color:var(--bad)}
+  .act.rev:hover{background:rgba(248,81,73,.22)}
+  .act.del{background:var(--bad);border:1px solid var(--bad);color:#fff}
+  .act.del:hover{background:#D63A32}
+  .act.restore{background:var(--ok-tint);border:1px solid rgba(63,185,80,.35);color:var(--ok)}
+
+  /* ==== status bar ========================================================= */
+  .sbar{height:30px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;
+        background:var(--shell);border-top:1px solid var(--hair);font-size:10.5px;color:var(--mut)}
+  .sbar .dot{width:6px;height:6px;border-radius:50%;background:var(--mut);flex:none}
+  .sbar.ok .dot{background:var(--ok)} .sbar.warn .dot{background:var(--warn)}
+  .sbar.bad .dot{background:var(--bad)}
+  .sbar .msg{color:var(--ink2)}
+  .sbar .keys{margin-left:auto;color:var(--faint)}
+  .sbar .keys kbd{font-family:var(--mono);font-size:9.5px;color:var(--ink2);background:var(--rail);
+                  border:1px solid var(--hair);border-radius:4px;padding:1px 5px;margin:0 2px}
+</style>
+</head>
+<body>
+
+  <!-- ================= header ================= -->
+  <div class="hdr">
+    <div class="mark">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2"/><path d="M16 7l3 3"/><path d="M13.5 9.5l2.5 2.5"/>
+      </svg>
+    </div>
+    <div>
+      <b>KeyMaker</b>
+      <div class="sub">Meesho Guard licences · signing key <span class="k">3f9a88c2</span></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="gist-chip"><span class="t">Gist</span><i></i>a80ca055…472aa5b</div>
+    <button class="btn" id="btn-sync">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      Sync
+    </button>
+    <button class="btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Git settings
+    </button>
+    <button class="btn primary" id="btn-publish">Git Push · Publish <span class="dot-un" id="pub-dot" hidden></span></button>
+  </div>
+
+  <!-- ================= body ================= -->
+  <div class="body">
+
+    <!-- ---- left: the ledger ---- -->
+    <div class="panel">
+      <div class="ptool">
+        <div class="search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="q" placeholder="Search customer, key hint or PC ID…">
+        </div>
+        <button class="fchip on" data-f="all">All</button>
+        <button class="fchip" data-f="warn"><i style="background:var(--warn)"></i>Expiring</button>
+        <button class="fchip" data-f="bad"><i style="background:var(--bad)"></i>Revoked / expired</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div style="flex:1;min-height:0;overflow:auto">
+        <table>
+          <colgroup><col class="c-cust"><col class="c-key"><col class="c-pc"><col class="c-exp"><col class="c-left"><col class="c-st"></colgroup>
+          <thead><tr><th>Customer</th><th>Key</th><th>PC</th><th>Expires</th><th>Left</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>No licence matches.</div>
+      </div>
+    </div>
+
+    <!-- ---- right: mint + detail ---- -->
+    <div class="rcol">
+
+      <!-- mint a key -->
+      <div class="card">
+        <div class="slabel">Mint a key<span class="ln"></span></div>
+        <div class="fld">
+          <label>Customer name</label>
+          <input class="inp" id="m-name" placeholder="e.g. Priya Sharma">
+        </div>
+        <div class="fld">
+          <label>PC ID &nbsp;<span style="color:var(--faint);text-transform:none;letter-spacing:0">— the OC- code the customer's app shows</span></label>
+          <div class="inrow">
+            <input class="inp mono" id="m-pc" placeholder="OC-XXXX-XXXX-XXXX" style="text-transform:uppercase">
+            <button class="inbtn" title="Paste from clipboard" id="m-paste">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="fld" style="margin-bottom:8px">
+          <label>Expiry</label>
+          <div class="presets">
+            <button class="pre" data-m="1">1 Month</button>
+            <button class="pre on" data-m="3">3 Months</button>
+            <button class="pre" data-m="12">1 Year</button>
+            <button class="pre" data-m="0">Lifetime</button>
+          </div>
+          <div class="datechip">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            expires <b id="m-date">10-02-2027</b>
+          </div>
+        </div>
+        <button class="go" id="m-go">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Generate &amp; Copy Key</span>
+        </button>
+        <div class="keychip" id="keychip">
+          <div class="keymeta">
+            <span class="signed"><i></i>SIGNED · RSA-2048</span>
+            <span style="font-size:10px;color:var(--faint)" id="key-who"></span>
+          </div>
+          <div class="keyval">
+            <div class="k" id="key-val">MSH-7K2Q-9XMP-4T6Z-B8ND</div>
+            <button class="copybtn" id="key-copy">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+          <div class="keynote" id="key-note">Send this key to the customer — it only unlocks the PC ID above.</div>
+        </div>
+      </div>
+
+      <!-- selected licence -->
+      <div class="card" style="flex:none">
+        <div class="slabel">Selected licence<span class="ln"></span></div>
+        <div class="dhead">
+          <div class="avatar" id="d-av">KS</div>
+          <div class="who"><b id="d-name">Kavya Reddy</b><span id="d-sub">key …9XMP-4T6Z · issued 10-11-2026</span></div>
+          <span class="pill p-warn" id="d-pill"><i></i><span id="d-pill-t">expiring</span></span>
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="kv"><div class="l">Key</div><div class="v" id="d-key">MSH-…-4T6Z</div></div>
+          <div class="kv"><div class="l">Bound PC</div><div class="v" id="d-pc">OC-3F9A-88C2-41D7</div></div>
+        </div>
+        <div class="fld" style="margin-bottom:8px">
+          <label>Extend expiry</label>
+          <div class="quick">
+            <button class="pre" data-x="30">+30 d</button>
+            <button class="pre" data-x="90">+90 d</button>
+            <button class="pre" data-x="365">+1 y</button>
+            <button class="pre" data-x="0">Lifetime</button>
+          </div>
+        </div>
+        <div class="fld" style="margin-bottom:0">
+          <label>Notes</label>
+          <input class="notes" id="d-notes" placeholder="e.g. changed phone, paid ₹499 UPI 12-11">
+        </div>
+        <div class="acts">
+          <button class="act ghost" id="d-rebind">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+            Rebind
+          </button>
+          <button class="act rev" id="d-toggle">Revoke</button>
+          <button class="act del" id="d-del">Delete</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= status bar ================= -->
+  <div class="sbar" id="sbar">
+    <span class="dot"></span>
+    <span class="msg" id="msg">Ready — 8 licences · 6 active · 1 expiring · 1 revoked</span>
+    <span class="keys"><kbd>Ctrl</kbd>+<kbd>↵</kbd> generate &nbsp;·&nbsp; <kbd>F5</kbd> sync &nbsp;·&nbsp; double-click a row copies its key</span>
+  </div>
+
+<script>
+/* ============================ sample ledger ============================ */
+const ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ".replace(/[ILOU]/g, "");
+const grp = () => Array.from({4}, () => ALPHA[Math.floor(Math.random()*ALPHA.length)]).join("");
+const newKey = () => ["MSH", grp(), grp(), grp(), grp()].join("-");
+const TODAY = new Date(2026, 10, 12);                       // mock "today"
+const fmtD  = d => `${String(d.getDate()).padStart(2,"0")}-${String(d.getMonth()+1).padStart(2,"0")}-${d.getFullYear()}`;
+const addD  = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+
+let rows = [
+  {customer:"Priya Sharma",   key:"MSH-7K2Q-9XMP-4T6Z-B8ND", pc:"OC-3F9A-88C2-41D7", expiry:addD(TODAY,112), issued:addD(TODAY,-253), notes:"renewed 2nd time", status:"active"},
+  {customer:"Kavya Reddy",    key:"MSH-4R8N-P3WV-7HQC-2XJD", pc:"OC-91B4-E0C7-5A22", expiry:addD(TODAY,6),   issued:addD(TODAY,-359), notes:"changed phone",    status:"active"},
+  {customer:"Sunil Mehta",    key:"MSH-8WDK-2MFA-5NQP-9TRB", pc:"OC-77C2-D119-3E48", expiry:addD(TODAY,190), issued:addD(TODAY,-175), notes:"refund requested", status:"revoked"},
+  {customer:"Deepa Nair",     key:"MSH-2XQF-6JHB-8KWD-3PVN", pc:"OC-45A8-19F3-B6D0", expiry:addD(TODAY,-12), issued:addD(TODAY,-377), notes:"",                 status:"active"},
+  {customer:"Arjun Patel",    key:"MSH-5TQB-9VXC-2KMF-7JWR", pc:"OC-A2D6-7C41-08FE", expiry:addD(TODAY,9),   issued:addD(TODAY,-356), notes:"asked for +1y",    status:"active"},
+  {customer:"Meera Iyer",     key:"MSH-9NPW-3KDT-6XHQ-4FBA", pc:"",                  expiry:addD(TODAY,365), issued:addD(TODAY,-2),   notes:"awaiting PC ID",   status:"active"},
+  {customer="Rahul Verma",    key:"MSH-3HJW-8PQN-5VRK-2MXT", pc:"OC-1E9C-4B87-D3A5", expiry:"lifetime",      issued:addD(TODAY,-720), notes:"reseller",         status:"active"},
+  {customer:"Anjali Gupta",   key:"MSH-6MKD-4WXB-9TPQ-7HFN", pc:"OC-B8F2-6E30-9C71", expiry:addD(TODAY,45),  issued:addD(TODAY,-320), notes:"new shop",         status:"active"},
+];
+
+let sel = 1, filter = "all", dirty = false;
+
+/* ============================ helpers ============================ */
+const $ = id => document.getElementById(id);
+const tone = r =>
+  r.status === "revoked" ? "bad" :
+  r.expiry === "lifetime" ? "ok" :
+  r.expiry < TODAY ? "bad" :
+  (r.expiry - TODAY) / 864e5 <= 14 ? "warn" : "ok";
+const leftTxt = r =>
+  r.expiry === "lifetime" ? "never" :
+  r.expiry < TODAY ? `${Math.floor((TODAY - r.expiry)/864e5)} d ago` :
+  `${Math.ceil((r.expiry - TODAY)/864e5)} d`;
+const pill = t => ({ok:"p-ok",warn:"p-warn",bad:"p-bad"})[t];
+const pillT = r => r.status === "revoked" ? "revoked" : r.expiry === "lifetime" ? "lifetime" :
+  r.expiry < TODAY ? "expired" : (r.expiry - TODAY)/864e5 <= 14 ? "expiring" : "active";
+const hint = k => "…" + k.slice(-9);
+const initials = n => n.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+
+function matches(r) {
+  const q = $("q").value.trim().toLowerCase();
+  const okQ = !q || (r.customer + " " + r.key + " " + r.pc).toLowerCase().includes(q);
+  const t = tone(r);
+  const okF = filter === "all" || (filter === "warn" && t === "warn") || (filter === "bad" && t === "bad");
+  return okQ && okF;
+}
+
+function drawTable() {
+  const tb = $("rows"); tb.innerHTML = "";
+  const view = rows.filter(matches);
+  view.forEach(r => {
+    const t = tone(r), i = rows.indexOf(r);
+    const tr = document.createElement("tr");
+    tr.className = (i === sel ? "sel " : "") + (t === "ok" ? "" : "t-" + t);
+    tr.innerHTML = `
+      <td class="cust"><b>${r.customer}</b>${r.notes ? `<span class="note">${r.notes}</span>` : ""}</td>
+      <td class="mono">${hint(r.key)}</td>
+      <td class="mono">${r.pc || '<span style="color:var(--faint)">(unbound)</span>'}</td>
+      <td class="exp">${r.expiry === "lifetime" ? "—" : fmtD(r.expiry)}</td>
+      <td class="left">${leftTxt(r)}</td>
+      <td><span class="pill ${r._new ? "p-new" : pill(t)}"><i></i>${r._new ? "new" : pillT(r)}</span></td>`;
+    tr.onclick = () => { sel = i; drawTable(); drawDetail(); };
+    tr.ondblclick = () => flashCopy(r);
+    tb.appendChild(tr);
+  });
+  $("empty").hidden = view.length > 0;
+  const active = rows.filter(r => tone(r) === "ok" && r.status !== "revoked").length;
+  const warn = rows.filter(r => tone(r) === "warn").length;
+  const bad = rows.filter(r => r.status === "revoked" || (r.expiry !== "lifetime" && r.expiry < TODAY)).length;
+  $("count").textContent = "";
+  say(`${rows.length} licences · ${active} active · ${warn} expiring · ${bad} revoked/expired`, rows.length ? "" : "warn");
+}
+
+function drawDetail() {
+  const r = rows[sel];
+  if (!r) return;
+  $("d-av").textContent = initials(r.customer);
+  $("d-name").textContent = r.customer;
+  $("d-sub").textContent = `key ${hint(r.key)} · issued ${fmtD(r.issued)}`;
+  $("d-key").textContent = r.key;
+  $("d-pc").textContent = r.pc || "not bound yet";
+  $("d-notes").value = r.notes;
+  const t = r.status === "revoked" ? "bad" : tone(r);
+  $("d-pill").className = "pill " + (r._new ? "p-new" : pill(t));
+  $("d-pill-t").textContent = r._new ? "new" : pillT(r);
+  $("d-toggle").textContent = r.status === "revoked" ? "Restore" : "Revoke";
+  $("d-toggle").className = "act " + (r.status === "revoked" ? "restore" : "rev");
+}
+
+function say(m, tone_) {
+  $("msg").textContent = m;
+  $("sbar").className = "sbar" + (tone_ ? " " + tone_ : "");
+}
+function markDirty() {
+  dirty = true;
+  $("pub-dot").hidden = false;
+  $("btn-publish").lastChild.textContent = "";
+  $("btn-publish").childNodes[0].textContent = "Git Push · Publish ";
+}
+
+/* ============================ mint flow ============================ */
+let months = 3;
+document.querySelectorAll(".pre[data-m]").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".pre[data-m]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  months = +b.dataset.m;
+  $("m-date").textContent = months === 0 ? "31-12-2099" : fmtD(addD(TODAY, Math.round(months * 30.4)));
+});
+
+$("m-paste").onclick = () => {
+  $("m-pc").value = "OC-3F9A-88C2-41D7";       // mock clipboard
+  say("PC ID pasted.", "ok");
+};
+
+$("m-go").onclick = () => {
+  const name = $("m-name").value.trim() || "New customer";
+  const pc = $("m-pc").value.trim().toUpperCase();
+  const key = newKey();
+  rows.unshift({customer:name, key, pc, expiry: months === 0 ? "lifetime" : addD(TODAY, Math.round(months*30.4)),
+                issued:TODAY, notes:"minted now", status:"active", _new:true});
+  sel = 0; markDirty();
+  drawTable(); drawDetail();
+  $("keychip").classList.add("show");
+  $("key-val").textContent = key;
+  $("key-who").textContent = name + (pc ? " · " + pc : "");
+  $("key-note").textContent = "Send this key to the customer — it only unlocks the PC ID above.";
+  const btn = $("m-go");
+  btn.classList.add("copied"); btn.querySelector("span").textContent = "✓ Copied to clipboard";
+  setTimeout(() => { btn.classList.remove("copied"); btn.querySelector("span").textContent = "Generate & Copy Key"; }, 1600);
+  say(`Minted ${key} for ${name} — copied. Publish to deliver it.`, "ok");
+};
+
+function flashCopy(r) {
+  say(`Copied ${r.key} for ${r.customer} to the clipboard.`, "ok");
+}
+$("key-copy").onclick = () => {
+  const b = $("key-copy");
+  b.classList.add("flash");
+  setTimeout(() => b.classList.remove("flash"), 1200);
+  say("Copied the key to the clipboard.", "ok");
+};
+
+/* ============================ detail actions ============================ */
+document.querySelectorAll(".pre[data-x]").forEach(b => b.onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  const d = +b.dataset.x;
+  r.expiry = d === 0 ? "lifetime" : addD(r.expiry === "lifetime" ? TODAY : r.expiry, d);
+  markDirty(); drawTable(); drawDetail();
+  say(`${r.customer}'s licence now expires ${r.expiry === "lifetime" ? "never" : fmtD(r.expiry)} — press Publish.`, "ok");
+});
+
+$("d-rebind").onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  r.pc = "OC-58D1-2A9F-77C4";                  // mock: typed a new PC ID
+  markDirty(); drawTable(); drawDetail();
+  say(`Rebound ${r.customer} to ${r.pc} — the old PC locks at the next check. Press Publish.`, "warn");
+};
+
+$("d-toggle").onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  r.status = r.status === "revoked" ? "active" : "revoked";
+  markDirty(); drawTable(); drawDetail();
+  say(`${r.customer} is now ${r.status} — press Publish.`, r.status === "revoked" ? "bad" : "ok");
+};
+
+$("d-del").onclick = () => {
+  const r = rows[sel]; if (!r) return;
+  rows.splice(sel, 1); sel = Math.max(0, sel - 1);
+  markDirty(); drawTable(); drawDetail();
+  say(`Deleted ${r.customer}'s licence — press Publish to enforce it.`, "bad");
+};
+
+$("d-notes").onchange = e => { rows[sel].notes = e.target.value; markDirty(); drawTable(); };
+
+/* ============================ search / filter / publish ============================ */
+$("q").oninput = drawTable;
+document.querySelectorAll(".fchip").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".fchip").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); filter = b.dataset.f; drawTable();
+});
+
+$("btn-publish").onclick = () => {
+  const n = rows.length;
+  dirty = false; $("pub-dot").hidden = true;
+  say(`Published ${n} rows to the Gist — commit a80ca055. Every customer's app sees it at the next check.`, "ok");
+};
+
+$("btn-sync").onclick = () => say("Synced from the Gist — 8 licences loaded.", "");
+
+/* ============================ boot ============================ */
+drawTable(); drawDetail();
+</script>
+</body>
+</html>

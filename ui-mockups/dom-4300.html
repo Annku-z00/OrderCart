@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrderCart — WhatsApp Order Extractor</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="app.ico" type="image/x-icon">
+  <!-- Icon set (needs internet on first paint; the app itself does too, for OCR) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- ===== LAUNCH SPLASH: the 4-second title card =====
+       The mark, the wordmark and one line about what the app does, held for
+       four seconds and then gone (app.js → hideBootSplash).  The artwork is the
+       same as ui/logo.svg (the icon source), inlined with its motion: the
+       swells drift, the cloud squishes, the sparkles twinkle, the brows lift,
+       the eyelids blink - and initBrandEyes() in app.js leans the pupils
+       towards the cursor.  Keep the copies in step when the logo changes.
+       The overlay sits outside .app so nothing in the shell can hide it. -->
+  
+
+  <!-- ===== LICENCE ACTIVATION: shown until this PC is licensed =====
+       One-time gate.  The customer types the key the seller generated
+       (MSH-XXXX-XXXX-XXXX-XXXX) once; the app binds it to this PC and remembers it,
+       so a normal launch goes straight to the dashboard.  Verification is
+       offline-provable (an Ed25519 signature over the licence record) and the
+       revocation check is online, against the signed ledger the seller
+       publishes through git.  The overlay sits outside .app so a hidden view
+       can never hide it, exactly like the first-run setup overlay. -->
+  <div class="auth-overlay hidden" id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="auth-panel">
+      <div class="auth-brand">
+        <svg class="brand-logo auth-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="auth-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3ee6"></stop>
+              <stop offset="1" stop-color="#4f55f0"></stop>
+            </linearGradient>
+            <linearGradient id="auth-cloud" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="215">
+              <stop offset="0" stop-color="#e6e7fc"></stop>
+              <stop offset="1" stop-color="#c3c5f1"></stop>
+            </linearGradient>
+            <radialGradient id="auth-pupil" cx=".35" cy=".3" r=".85">
+              <stop offset="0" stop-color="#4658dc"></stop>
+              <stop offset="1" stop-color="#111766"></stop>
+            </radialGradient>
+            <clipPath id="auth-clip">
+              <rect width="200" height="200" rx="48"></rect>
+            </clipPath>
+            <clipPath id="auth-lid-left">
+              <circle cx="95" cy="160" r="27"></circle>
+            </clipPath>
+            <clipPath id="auth-lid-right">
+              <circle cx="157" cy="153" r="29"></circle>
+            </clipPath>
+            <path id="auth-spark" d="M0-5Q0 0 5 0Q0 0 0 5Q0 0-5 0Q0 0 0-5Z" fill="#fff"></path>
+          </defs>
+
+          <g clip-path="url(#auth-clip)">
+            <rect width="200" height="200" fill="url(#auth-bg)"></rect>
+
+            <path class="auth-wave auth-wave-1" d="M-20 120C10 110 30 95 60 70C90 45 130 45 160 60C180 70 200 70 230 62V230H-20Z" fill="#4a50ee"></path>
+            <path class="auth-wave auth-wave-2" d="M-20 150C10 140 25 120 50 95C80 68 125 62 155 76C178 86 200 88 230 82V230H-20Z" fill="#5d63f1"></path>
+            <path class="auth-wave auth-wave-3" d="M-20 168C8 158 22 138 42 112C65 82 112 70 142 80C168 88 195 95 230 100V230H-20Z" fill="#7a7ef4"></path>
+
+            <path class="auth-cloud-shape" d="M-10 200V178C5 170 15 150 28 128C40 105 62 90 88 80C110 62 140 62 158 82C175 90 190 95 215 100V215H-10Z" fill="url(#auth-cloud)"></path>
+
+            <!-- left eye -->
+            <g transform="translate(95 160)">
+              <circle r="27" fill="#fff"></circle>
+              <g class="auth-pupil">
+                <circle r="20" fill="url(#auth-pupil)"></circle>
+                <use href="#auth-spark" class="auth-spark" x="-6" y="-6"></use>
+              </g>
+            </g>
+
+            <!-- right eye -->
+            <g transform="translate(157 153)">
+              <circle r="29" fill="#fff"></circle>
+              <g class="auth-pupil">
+                <circle r="22" fill="url(#auth-pupil)"></circle>
+                <use href="#auth-spark" class="auth-spark" x="-6" y="-6"></use>
+              </g>
+            </g>
+
+            <!-- eyelids -->
+            <g clip-path="url(#auth-lid-left)">
+              <rect class="auth-lid" x="66" y="132" width="58" height="58" fill="url(#auth-cloud)"></rect>
+            </g>
+            <g clip-path="url(#auth-lid-right)">
+              <rect class="auth-lid" x="127" y="123" width="62" height="62" fill="url(#auth-cloud)"></rect>
+            </g>
+
+            <!-- eyebrows -->
+            <path class="auth-brow" d="M62 143Q67 137 76 135" fill="none" stroke="#5a62d8" stroke-width="2.5" stroke-linecap="round"></path>
+            <path class="auth-brow" d="M147 121Q158 113 171 119" fill="none" stroke="#5a62d8" stroke-width="2.5" stroke-linecap="round"></path>
+          </g>
+        </svg>
+        <div class="auth-title" id="auth-title">OrderCart</div>
+        <div class="auth-sub">WhatsApp order extractor</div>
+      </div>
+
+      <!-- What this PC thinks of its licence: one line of plain language plus
+           the licence facts once a key is stored. -->
+      <div class="lic-status" id="lic-status">
+        <div class="lic-line" id="lic-line">Checking this PC…</div>
+        <div class="lic-chips">
+          <span class="lic-chip" id="lic-chip-online" hidden="">
+            <i class="fa-solid fa-cloud" aria-hidden="true"></i>
+            <span id="lic-online">offline</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- THIS PC's id, with a one-click copy.  The whole pill is the button:
+           a customer reads it off the screen, or clicks anywhere on it and
+           pastes into WhatsApp.  The short OC- form keeps it on one line. -->
+      <div class="lic-pcid-row">
+        <button class="lic-pcid-pill" id="lic-pcid" type="button" title="Click to copy your PC ID" aria-label="Copy your PC ID" data-copied="0">
+          <span class="lic-pcid-label">PC ID</span>
+          <code class="lic-pcid-value" id="lic-device">-</code>
+          <span class="lic-pcid-btn" id="lic-pcid-btn">
+            <svg class="lic-pcid-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <g class="lic-ic-copy">
+                <rect x="9" y="9" width="11" height="11" rx="2.2"></rect>
+                <path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"></path>
+              </g>
+              <path class="lic-ic-check" d="M4 12.5l5 5L20 6.5"></path>
+            </svg>
+            <span class="lic-pcid-btn-label" id="lic-pcid-btn-label">Copy</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- The stored licence, once this PC has one.  Shown even when the
+           licence is no longer trusted (revoked / expired) so the customer can
+           see why and quote the key hint to the seller. -->
+      <div class="lic-facts hidden" id="lic-facts">
+        <div class="lic-fact"><span>Licensed to</span><strong id="lic-name">-</strong></div>
+        <div class="lic-fact"><span>Plan</span><strong id="lic-plan">-</strong></div>
+        <div class="lic-fact"><span>Expires</span><strong id="lic-expiry">-</strong></div>
+        <div class="lic-fact"><span>Key</span><strong id="lic-hint">-</strong></div>
+      </div>
+
+      <!-- KEY form: the one-time activation. -->
+      <form class="auth-form" id="lic-form" autocomplete="off">
+        <label class="auth-label" for="lic-key">Licence key</label>
+        <input class="auth-input lic-key-input" id="lic-key" type="text" spellcheck="false" autocomplete="off" placeholder="MSH-7K2M-9PQR-4TVW-8HJN" maxlength="23">
+        <p class="lic-help">
+          Paste the key you received. It activates <strong>this PC only</strong>
+          and is remembered — you will not be asked again.
+        </p>
+        <p class="auth-error" id="lic-error" role="alert"></p>
+      </form>
+
+      <div class="lic-actions">
+        <button class="btn-primary lic-activate" id="lic-activate" type="button">
+          <i class="fa-solid fa-key" aria-hidden="true"></i>&nbsp;Activate
+        </button>
+        <button class="btn-ghost" id="lic-check" type="button">
+          <i class="fa-solid fa-rotate" aria-hidden="true"></i>&nbsp;Check again
+        </button>
+      </div>
+
+      <!-- Fallback for a customer who was sent the signed licence file instead
+           of a bare key.  Hidden by default so the simple path stays simple. -->
+      <button class="auth-switch lic-toggle" id="lic-file-toggle" type="button">
+        Have a licence file instead?
+      </button>
+      <div class="lic-file hidden" id="lic-file">
+        <label class="auth-label" for="lic-record">Licence file contents</label>
+        <textarea class="auth-input lic-record" id="lic-record" spellcheck="false" rows="5" placeholder="{&quot;payload&quot;: {…}, &quot;signature&quot;: &quot;…&quot;}"></textarea>
+        <button class="btn-ghost" id="lic-record-apply" type="button">
+          <i class="fa-solid fa-file-import" aria-hidden="true"></i>&nbsp;Use this file
+        </button>
+      </div>
+
+      <p class="lic-foot">
+        Need a key or a reset? Send the seller this PC ID
+        <button class="lic-foot-device" id="lic-device-foot" type="button" title="Click to copy this PC ID">-</button>
+      </p>
+
+    </div>
+  </div>
+
+  <div class="app">
+
+    <!-- ============ WORKSPACE NAV (the only left column) ============
+         Drawn like the CRM reference sidebar in dark: an identity card
+         on top (it carries the inline eyes mark), then uppercase section
+         headers (Orders / Collecting from / Reports) with one flat icon
+         row per destination.  Navigation only - every row opens a view
+         or an action that already exists. -->
+    <aside class="nav-panel" aria-label="Workspace">
+
+      <!-- identity card (the "Apex Infotech" block of the reference) -->
+      <div class="wp-head">
+        <!-- The workspace mark.  Same artwork as ui/logo.svg (the icon
+             source); inlined here so initBrandEyes() in app.js can lean the
+             pupils towards the cursor.  Keep the two files in step when the
+             logo changes. -->
+        <svg class="brand-logo" viewBox="0 0 240 262" role="img" aria-label="OrderCart">
+          <defs>
+            <linearGradient id="brand-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3ee6"></stop>
+              <stop offset="1" stop-color="#4f55f0"></stop>
+            </linearGradient>
+            <linearGradient id="brand-cloud" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="215">
+              <stop offset="0" stop-color="#e6e7fc"></stop>
+              <stop offset="1" stop-color="#c3c5f1"></stop>
+            </linearGradient>
+            <radialGradient id="brand-pupil" cx=".35" cy=".3" r=".85">
+              <stop offset="0" stop-color="#4658dc"></stop>
+              <stop offset="1" stop-color="#111766"></stop>
+            </radialGradient>
+            <clipPath id="brand-clip">
+              <rect width="200" height="200" rx="48"></rect>
+            </clipPath>
+            <clipPath id="brand-lid-left">
+              <circle cx="95" cy="160" r="27"></circle>
+            </clipPath>
+            <clipPath id="brand-lid-right">
+              <circle cx="157" cy="153" r="29"></circle>
+            </clipPath>
+            <path id="brand-spark" d="M0-5Q0 0 5 0Q0 0 0 5Q0 0-5 0Q0 0 0-5Z" fill="#fff"></path>
+          </defs>
+
+          <!-- the full animated scene: floor shadow, a breathing float, the
+               drifting swells, the cloud squish, the blink and the brow raise
+               (keyframes in style.css, shared with the boot splash) -->
+          <ellipse class="logo-shadow" cx="120" cy="246" rx="70" ry="8" fill="#3a3ee6" opacity=".25"></ellipse>
+
+          <g class="logo-float">
+            <g transform="translate(20 20)">
+              <g clip-path="url(#brand-clip)">
+                <rect width="200" height="200" fill="url(#brand-bg)"></rect>
+
+                <path class="logo-wave logo-wave-1" d="M-20 120C10 110 30 95 60 70C90 45 130 45 160 60C180 70 200 70 230 62V230H-20Z" fill="#4a50ee"></path>
+                <path class="logo-wave logo-wave-2" d="M-20 150C10 140 25 120 50 95C80 68 125 62 155 76C178 86 200 88 230 82V230H-20Z" fill="#5d63f1"></path>
+                <path class="logo-wave logo-wave-3" d="M-20 168C8 158 22 138 42 112C65 82 112 70 142 80C168 88 195 95 230 100V230H-20Z" fill="#7a7ef4"></path>
+
+                <path class="logo-cloud" d="M-10 200V178C5 170 15 150 28 128C40 105 62 90 88 80C110 62 140 62 158 82C175 90 190 95 215 100V215H-10Z" fill="url(#brand-cloud)"></path>
+
+                <g transform="translate(95 160)">
+                  <circle r="27" fill="#fff"></circle>
+                  <g class="brand-pupil">
+                    <circle r="20" fill="url(#brand-pupil)"></circle>
+                    <use href="#brand-spark" class="logo-spark" x="-6" y="-6"></use>
+                  </g>
+                </g>
+
+                <g transform="translate(157 153)">
+                  <circle r="29" fill="#fff"></circle>
+                  <g class="brand-pupil">
+                    <circle r="22" fill="url(#brand-pupil)"></circle>
+                    <use href="#brand-spark" class="logo-spark" x="-6" y="-6"></use>
+                  </g>
+                </g>
+
+                <g clip-path="url(#brand-lid-left)">
+                  <rect class="logo-lid" x="66" y="132" width="58" height="58" fill="url(#brand-cloud)"></rect>
+                </g>
+                <g clip-path="url(#brand-lid-right)">
+                  <rect class="logo-lid" x="127" y="123" width="62" height="62" fill="url(#brand-cloud)"></rect>
+                </g>
+
+                <path class="logo-brow" d="M62 143Q67 137 76 135" fill="none" stroke="#5a62d8" stroke-width="2.5" stroke-linecap="round"></path>
+                <path class="logo-brow" d="M147 121Q158 113 171 119" fill="none" stroke="#5a62d8" stroke-width="2.5" stroke-linecap="round"></path>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <div class="wp-id">
+          <span class="wp-title">OrderCart</span>
+        </div>
+      </div>
+
+      <nav class="wp-nav">
+
+        <!-- first destination; the + starts a new run -->
+        <div class="wp-row wp-row-split active" id="wp-row-dashboard">
+          <button class="wp-row-main" data-goto="dashboard" type="button">
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+            <span class="wp-label">Dashboard</span>
+          </button>
+          <button class="wp-plus" id="wp-new-run" type="button" title="Start a new run">+</button>
+        </div>
+
+        <!-- ORDERS: destinations and the quick filters -->
+        <div class="wp-group">
+          <div class="wp-group-title">Orders</div>
+
+          <button class="wp-row" data-goto="orders" type="button">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="wp-label">Orders</span>
+          </button>
+          <button class="wp-row wp-row-dev" data-goto="labels" type="button" title="Labels — under development">
+            <i class="fa-solid fa-tags" aria-hidden="true"></i>
+            <span class="wp-label">Labels</span>
+          </button>
+
+          <button class="wp-row" id="wp-quick-review" type="button" title="Show the orders that need a correction">
+            <i class="fa-regular fa-star" aria-hidden="true"></i>
+            <span class="wp-label">Needs review</span>
+            <span class="wp-count warn" id="wp-review-count" hidden="">0</span>
+          </button>
+          <button class="wp-row" id="wp-quick-recent" type="button" title="Open the orders list with no filter">
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            <span class="wp-label">Recent</span>
+          </button>
+        </div>
+
+        <!-- COLLECTING FROM: one row per WhatsApp account, inside a dropdown -->
+        <div class="wp-group">
+          <button class="wp-group-title wp-title-count wp-acc-head open" id="wp-acc-toggle" type="button" aria-expanded="true" aria-controls="wp-collapse-accounts" title="Show or hide the accounts a run collects from">
+            <span>Collecting from</span>
+            <span class="wp-count" id="wp-accounts-count" hidden="">0</span>
+            <i class="fa-solid fa-chevron-down wp-chev" aria-hidden="true"></i>
+          </button>
+          <div class="wp-collapse open" id="wp-collapse-accounts" aria-hidden="false">
+            <div class="wp-acc-list" id="wp-body-accounts">
+              <button class="wp-leaf" type="button"><span class="dim">reading the accounts…</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORTS: exports and diagnostics -->
+        <div class="wp-group">
+          <div class="wp-group-title wp-group-head">
+            <span>Reports</span>
+            <button class="wp-plus" id="wp-new-report" type="button" title="Export a fresh report (Excel)">+</button>
+          </div>
+
+          <button class="wp-row" id="wp-export-xlsx" type="button">
+            <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+            <span class="wp-label">Export Excel</span>
+          </button>
+          <button class="wp-row" id="wp-export-notepad" type="button">
+            <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+            <span class="wp-label">Export Notepad</span>
+          </button>
+          <button class="wp-row" data-goto="logs" type="button">
+            <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+            <span class="wp-label">Live log</span>
+          </button>
+          <button class="wp-row" data-goto="test-image" type="button">
+            <i class="fa-solid fa-image" aria-hidden="true"></i>
+            <span class="wp-label">Test image</span>
+          </button>
+          <button class="wp-row" id="wp-open-failed" type="button">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span class="wp-label">Failed images</span>
+            <span class="wp-count danger" id="wp-failed-count" hidden="">0</span>
+          </button>
+        </div>
+
+      </nav>
+
+      <div class="wp-footer">
+        <button class="wp-manage" id="wp-manage" data-goto="settings" type="button">
+          <i class="fa-solid fa-user-gear" aria-hidden="true"></i>
+          <span>Manage accounts</span>
+          <span class="wp-count wp-licence-chip" id="wp-licence-chip" title="Licence on this PC">Licence</span>
+        </button>
+        <div class="wp-footer-meta">
+          <span class="wp-version-text">v<span id="app-version">1.1.0</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN AREA ================= -->
+    <main class="main main-content">
+
+      <!-- Top header bar -->
+      <header class="header-bar">
+        <div class="header-greeting">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-sub">Check &amp; maintain your WhatsApp order extraction status.</p>
+        </div>
+        <div class="header-aside">
+          <!-- Which WhatsApp accounts the next run will visit -->
+          <div class="accounts-strip" id="accounts-strip">
+            <span class="accounts-strip-title">
+              <i class="fa-brands fa-whatsapp"></i> Collecting from
+            </span>
+            <div class="accounts-chips" id="accounts-chips">
+              <span class="dim">reading the accounts…</span>
+            </div>
+            <button class="link-btn" id="btn-accounts-strip-settings" title="Open the account manager in Settings">Change</button>
+          </div>
+          <!-- Runtime health: Docker / WAHA offline is a badge, never the wizard -->
+          <div class="runtime-badge hidden" id="runtime-badge">
+            <span class="runtime-dot" aria-hidden="true"></span>
+            <span class="runtime-label" id="runtime-label">Docker / WAHA Offline</span>
+            <button class="btn-mini" id="btn-runtime-start">Start Engine</button>
+            <button class="icon-btn" id="btn-runtime-reconnect" title="Reconnect — re-check the engine">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </div>
+          <div class="quick-actions">
+            <button class="icon-btn" id="btn-open-logs-folder" title="Open logs folder">
+              <i class="fa-solid fa-folder-open"></i>
+            </button>
+            <button class="icon-btn" id="btn-refresh-orders" title="Refresh orders">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Online update notice: a newer commit is on GitHub -->
+      <div class="update-banner hidden" id="update-banner">
+        <i class="fa-solid fa-cloud-arrow-down update-banner-icon"></i>
+        <span class="update-banner-text" id="update-banner-text"></span>
+        <button class="btn-mini" id="update-banner-apply">Update now</button>
+        <button class="btn-mini" id="update-banner-notes">What's new</button>
+        <button class="icon-btn" id="update-banner-close" title="Dismiss">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Non-blocking status banner: WhatsApp API offline / config problems -->
+      <div class="app-banner hidden" id="app-banner">
+        <span class="app-banner-text" id="app-banner-text"></span>
+        <button class="btn-mini" id="app-banner-retry">Retry</button>
+        <button class="icon-btn" id="app-banner-close" title="Dismiss">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- ============ DASHBOARD VIEW ============ -->
+      <section class="view" id="view-dashboard">
+
+        <!-- Bento row: the one number that matters + the two the seller acts on -->
+        <div class="metric-row">
+          <article class="card metric-card">
+            <div class="metric-top">
+              <span class="eyebrow">Total processed <em id="kpi-total-range"></em></span>
+              <span class="pill pill-quiet"><span class="live-dot"></span> this session</span>
+            </div>
+            <div class="metric-value" id="kpi-total">0</div>
+            <div class="metric-label">Chats scanned</div>
+            <div class="metric-foot">
+              <span class="delta delta-ok"><i class="fa-solid fa-arrow-trend-up"></i>
+                <span id="kpi-delta-ok">every chat, once</span></span>
+              <span class="delta delta-mute">order id → name → address</span>
+            </div>
+          </article>
+
+          <article class="card stat-card">
+            <div class="stat-head">
+              <span class="eyebrow">Order IDs</span>
+              <span class="stat-icon ok"><i class="fa-solid fa-check"></i></span>
+            </div>
+            <div class="stat-value" id="kpi-success">0</div>
+            <div class="stat-label">extracted &amp; written</div>
+          </article>
+
+          <article class="card stat-card dark">
+            <div class="stat-head">
+              <span class="eyebrow">Needs review</span>
+              <span class="stat-icon warn"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            </div>
+            <div class="stat-value" id="kpi-failed">0</div>
+            <div class="stat-label">ambiguous · TRUNC · failed</div>
+          </article>
+        </div>
+
+        <!-- Run controls -->
+        <div class="card controls">
+          <div class="controls-row">
+            <div class="field">
+              <label for="start-id">Start ID</label>
+              <input id="start-id" type="number" min="0" placeholder="12988" value="12988">
+            </div>
+            <div class="range-dash"></div>
+            <div class="field">
+              <label for="end-id">End ID</label>
+              <input id="end-id" type="number" min="0" placeholder="13010" value="13010">
+            </div>
+
+            <div class="field toggle-field">
+              <label>Dry run</label>
+              <label class="toggle" title="No output, no state change">
+                <input type="checkbox" id="dry-run">
+                <span class="track"><span class="thumb"></span></span>
+                <span class="toggle-text" id="dry-run-text">Off</span>
+              </label>
+            </div>
+
+            <div class="field toggle-field">
+              <label>Reprocess</label>
+              <label class="toggle" title="Scan chats that were already done again">
+                <input type="checkbox" id="reprocess">
+                <span class="track"><span class="thumb"></span></span>
+                <span class="toggle-text" id="reprocess-text">Off</span>
+              </label>
+            </div>
+
+            <div class="run-group">
+              <button class="btn-run" id="btn-run" disabled="" title="Waiting for engine…">
+                <i class="fa-solid fa-play"></i>&nbsp;Run
+              </button>
+              <button class="btn-ghost btn-pause" id="btn-pause" disabled="">
+                <i class="fa-solid fa-pause"></i>&nbsp;Pause
+              </button>
+              <button class="btn-ghost btn-stop" id="btn-stop" disabled="">
+                <i class="fa-solid fa-stop"></i>&nbsp;Stop
+              </button>
+            </div>
+          </div>
+
+          <!-- How far the current batch has got -->
+          <div class="progress-card" id="progress-card" hidden="">
+            <div class="progress-head">
+              <span class="progress-label"><i class="fa-solid fa-bars-progress"></i>&nbsp;Run progress</span>
+              <span class="progress-text" id="progress-text">0 / 0</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Live Extraction Visualizer + the state of the run -->
+        <div class="dash-grid">
+          <div class="card terminal-card viz-card" id="viz-card">
+            <div class="terminal-head viz-head">
+              <div class="viz-head-left">
+                <span class="traffic"><i></i><i></i><i></i></span>
+                <span class="terminal-title" id="viz-head-title"><i class="fa-solid fa-wand-magic-sparkles viz-head-icon"></i>Live Visualizer</span>
+              </div>
+              <div class="viz-mode-toggle" id="viz-mode-toggle" role="tablist" aria-label="Visualizer Mode">
+                <button type="button" class="viz-toggle-btn active" id="btn-toggle-visual" role="tab" aria-selected="true" title="Dynamic visualizer screen">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>&nbsp;Visual View
+                </button>
+                <button type="button" class="viz-toggle-btn" id="btn-toggle-raw" role="tab" aria-selected="false" title="Raw console log">
+                  <i class="fa-solid fa-terminal"></i>&nbsp;Raw Log
+                </button>
+              </div>
+              <button class="mini-btn hidden" id="btn-clear-log" title="Clear log">
+                <i class="fa-solid fa-broom"></i>
+              </button>
+            </div>
+
+            <!-- Visualizer Container -->
+            <div class="viz-container" id="viz-container">
+              <!-- ================= STATE 1: IDLE / STANDBY ================= -->
+              <div class="viz-screen viz-idle" id="viz-screen-idle">
+                <div class="viz-idle-hero">
+                  <!-- Animated Mascot Scanner / Radar -->
+                  <div class="viz-radar-wrap">
+                    <div class="viz-radar-ring ring-1"></div>
+                    <div class="viz-radar-ring ring-2"></div>
+                    <div class="viz-radar-ring ring-3"></div>
+                    <div class="viz-radar-sweep"></div>
+                  </div>
+
+                  <!-- Pulsing Status Badge -->
+                  <div class="viz-status-badge" id="viz-idle-pill">
+                    <span class="viz-pulse-dot"></span>
+                    <span class="viz-status-text" id="viz-idle-status-text">SYSTEM READY · WAITING FOR RUN</span>
+                  </div>
+                </div>
+
+                <!-- Live Readiness Cards -->
+                <div class="viz-readiness-row">
+                  <div class="viz-ready-card" id="viz-card-engine" title="WhatsApp engine status">
+                    <div class="viz-card-header">
+                      <span class="viz-card-icon"><i class="fa-solid fa-bolt"></i></span>
+                      <span class="viz-card-label">WhatsApp Engine</span>
+                      <span class="viz-status-indicator" id="viz-engine-dot"></span>
+                    </div>
+                    <div class="viz-card-val" id="viz-engine-status">Connected</div>
+                    <div class="viz-card-detail" id="viz-engine-detail">Session ready</div>
+                  </div>
+
+                  <div class="viz-ready-card" id="viz-card-target" title="Target chat range to scan">
+                    <div class="viz-card-header">
+                      <span class="viz-card-icon"><i class="fa-solid fa-crosshairs"></i></span>
+                      <span class="viz-card-label">Selected Target</span>
+                    </div>
+                    <div class="viz-card-val" id="viz-target-range">—</div>
+                    <div class="viz-card-detail" id="viz-target-count">0 chats queued</div>
+                  </div>
+
+                  <div class="viz-ready-card" id="viz-card-master" title="Master output file destination">
+                    <div class="viz-card-header">
+                      <span class="viz-card-icon"><i class="fa-solid fa-box-archive"></i></span>
+                      <span class="viz-card-label">Master File</span>
+                    </div>
+                    <div class="viz-card-val" id="viz-master-file">orders.csv</div>
+                    <div class="viz-card-detail" id="viz-master-count">0 rows saved</div>
+                  </div>
+                </div>
+
+                <!-- Call to Action -->
+                <div class="viz-cta" id="viz-cta-action">
+                  <i class="fa-solid fa-play"></i>
+                  <span>Press <strong class="viz-cta-bold">RUN</strong> to start extracting orders.</span>
+                </div>
+              </div>
+
+              <!-- ================= STATE 2: WHEN RUNNING ================= -->
+              <div class="viz-screen viz-running hidden" id="viz-screen-running">
+                <!-- 4-Stage Pipeline Stepper with glowing beacons -->
+                <div class="viz-pipeline-stepper" id="viz-pipeline-stepper">
+                  <div class="viz-pipe-stage active" id="viz-stage-locate" data-stage="1">
+                    <div class="viz-beacon-wrap">
+                      <div class="viz-beacon-halo"></div>
+                      <div class="viz-beacon"><i class="fa-solid fa-comments"></i></div>
+                    </div>
+                    <div class="viz-stage-meta">
+                      <span class="viz-stage-title">Chat Locate</span>
+                      <span class="viz-stage-sub">Opening contact</span>
+                    </div>
+                  </div>
+                  <div class="viz-pipe-track" id="viz-track-1">
+                    <div class="viz-track-fill"></div>
+                  </div>
+
+                  <div class="viz-pipe-stage" id="viz-stage-media" data-stage="2">
+                    <div class="viz-beacon-wrap">
+                      <div class="viz-beacon-halo"></div>
+                      <div class="viz-beacon"><i class="fa-solid fa-download"></i></div>
+                    </div>
+                    <div class="viz-stage-meta">
+                      <span class="viz-stage-title">Media Pull</span>
+                      <span class="viz-stage-sub">Meesho screenshot</span>
+                    </div>
+                  </div>
+                  <div class="viz-pipe-track" id="viz-track-2">
+                    <div class="viz-track-fill"></div>
+                  </div>
+
+                  <div class="viz-pipe-stage" id="viz-stage-ocr" data-stage="3">
+                    <div class="viz-beacon-wrap">
+                      <div class="viz-beacon-halo"></div>
+                      <div class="viz-beacon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    </div>
+                    <div class="viz-stage-meta">
+                      <span class="viz-stage-title">Lens OCR</span>
+                      <span class="viz-stage-sub">Neural character scan</span>
+                    </div>
+                  </div>
+                  <div class="viz-pipe-track" id="viz-track-3">
+                    <div class="viz-track-fill"></div>
+                  </div>
+
+                  <div class="viz-pipe-stage" id="viz-stage-write" data-stage="4">
+                    <div class="viz-beacon-wrap">
+                      <div class="viz-beacon-halo"></div>
+                      <div class="viz-beacon"><i class="fa-solid fa-floppy-disk"></i></div>
+                    </div>
+                    <div class="viz-stage-meta">
+                      <span class="viz-stage-title">Extraction &amp; Write</span>
+                      <span class="viz-stage-sub">Parsing to disk</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Holographic Inspection Box -->
+                <div class="viz-inspector" id="viz-inspector">
+                  <div class="viz-scan-beam" id="viz-scan-beam"></div>
+                  <div class="viz-inspector-top">
+                    <div class="viz-inspector-badge">
+                      <span class="viz-beacon-dot"></span>
+                      <span class="viz-inspect-title">ACTIVE CHAT INSPECTION</span>
+                    </div>
+                    <span class="viz-inspect-status-pill" id="viz-active-status-badge">SCANNING</span>
+                  </div>
+
+                  <div class="viz-inspector-main">
+                    <div class="viz-active-id-display">
+                      <span class="viz-active-hash">#</span><span class="viz-active-num" id="viz-active-chat-id">—</span>
+                    </div>
+                    <div class="viz-chips-container">
+                      <div class="viz-detect-chip chip-order" id="viz-chip-order">
+                        <span class="viz-chip-icon">🏷️</span>
+                        <span class="viz-chip-key">Order ID:</span>
+                        <span class="viz-chip-val" id="viz-chip-order-val">Waiting…</span>
+                      </div>
+                      <div class="viz-detect-chip chip-name" id="viz-chip-name">
+                        <span class="viz-chip-icon">👤</span>
+                        <span class="viz-chip-key">Customer:</span>
+                        <span class="viz-chip-val" id="viz-chip-name-val">—</span>
+                      </div>
+                      <div class="viz-detect-chip chip-addr" id="viz-chip-addr">
+                        <span class="viz-chip-icon">📍</span>
+                        <span class="viz-chip-key">Address:</span>
+                        <span class="viz-chip-val" id="viz-chip-addr-val">—</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Real-Time Activity Cards -->
+                <div class="viz-activity-feed">
+                  <div class="viz-activity-header">
+                    <span class="viz-activity-label"><i class="fa-solid fa-list-check"></i>&nbsp;Real-Time Feed</span>
+                    <span class="viz-activity-counter" id="viz-feed-count">0 completed</span>
+                  </div>
+                  <div class="viz-activity-cards" id="viz-activity-cards">
+                    <div class="viz-feed-empty dim">Orders will appear here as they are extracted…</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW B: Raw Console Box (Toggleable) -->
+            <div class="terminal hidden" id="terminal">
+              <div class="term-line dim">OrderCart ready. Press Run to start extraction…</div>
+            </div>
+          </div>
+
+          <div class="dash-side">
+            <!-- What the engine is doing right now (parsed from the log) -->
+            <div class="card now-card">
+              <div class="eyebrow">Now scanning</div>
+              <div class="now-id" id="now-chat-id">—</div>
+              <div class="now-line dim" id="now-chat-line">Waiting for a run…</div>
+            </div>
+
+            <!-- The freshest rows, so the dashboard shows the output too -->
+            <div class="card recent-card">
+              <div class="recent-head">
+                <span class="eyebrow">Latest orders</span>
+                <button class="link-btn" data-goto="orders">All orders</button>
+              </div>
+              <div class="recent-list" id="recent-orders">
+                <div class="dim recent-empty">No orders yet.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ORDERS VIEW ============ -->
+      <section class="view hidden" id="view-orders">
+        <div class="orders-toolbar">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="orders-search" type="text" placeholder="Search order id, internal id, name…" autocomplete="off">
+            </div>
+            <label class="date-filter date-mode" title="Choose which date the filter uses">
+              <div class="cs"><select id="orders-date-mode" aria-label="Date filter basis" data-cs-ready="1" class="cs-native" tabindex="-1" aria-hidden="true">
+                <option value="last">Last scanned</option>
+                <option value="order">Order date</option>
+              </select><button type="button" class="cs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="cs-value">Last scanned</span><i class="fa-solid fa-chevron-down cs-chev" aria-hidden="true"></i></button><div class="cs-menu" role="listbox" hidden=""><button type="button" class="cs-item active" role="option" aria-selected="true">Last scanned</button><button type="button" class="cs-item" role="option" aria-selected="false">Order date</button></div></div>
+            </label>
+            <label class="date-filter" title="Show only the orders from one date">
+              <i class="fa-regular fa-calendar"></i>
+              <div class="cs"><select id="orders-date" aria-label="Filter orders by date" data-cs-ready="1" class="cs-native" tabindex="-1" aria-hidden="true">
+                <option value="">All dates</option>
+              </select><button type="button" class="cs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="cs-value">All dates</span><i class="fa-solid fa-chevron-down cs-chev" aria-hidden="true"></i></button><div class="cs-menu" role="listbox" hidden=""><button type="button" class="cs-item active" role="option" aria-selected="true">All dates</button></div></div>
+            </label>
+            <button class="btn-ghost filter-btn" id="btn-review-filter" aria-pressed="false" title="Show only rows that need a correction (ambiguous / partial / TRUNC / FAILED)">
+              <i class="fa-solid fa-triangle-exclamation"></i>&nbsp;Needs review
+              <span class="filter-count" id="review-count">0</span>
+            </button>
+
+            <span class="toolbar-gap"></span>
+
+            <span class="orders-total" id="orders-total" title="How many orders are visible / in the list">0
+              orders</span>
+            <span class="orders-selected" id="orders-selected" hidden="">0 selected</span>
+            <span class="orders-updated" id="orders-updated"></span>
+          </div>
+
+          <div class="toolbar-row toolbar-actions">
+            <button class="icon-btn" id="btn-refresh-orders-list" title="Reload the orders from the output file">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+            <button class="btn-ghost" id="btn-full-list" title="Show every order (id, order id, name, address) as one copyable list">
+              <i class="fa-solid fa-list-ul"></i>&nbsp;Full list
+            </button>
+            <button class="btn-ghost" id="btn-copy-all" title="Copy every visible row (id, order id, name, address) to the clipboard">
+              <i class="fa-regular fa-copy"></i>&nbsp;Copy
+            </button>
+            <button class="btn-ghost" id="btn-export-xlsx" title="Export the whole list to an Excel workbook">
+              <i class="fa-solid fa-file-excel"></i>&nbsp;Excel
+            </button>
+            <button class="btn-ghost" id="btn-export-txt" title="Export the master list: internal id + TAB + one value per line">
+              <i class="fa-solid fa-file-lines"></i>&nbsp;Notepad
+            </button>
+            <button class="btn-ghost label-btn" id="btn-labels" disabled="" title="Under development — finish OCR + order-ID extraction first">
+              <i class="fa-solid fa-tags"></i>&nbsp;Labels
+              <span class="nav-dev-badge">DEV</span>
+            </button>
+            <button class="btn-ghost" id="btn-open-failed" title="Open the folder with the pictures that had no order id, name or address">
+              <i class="fa-solid fa-folder-open"></i>&nbsp;Failed
+              <span class="filter-count" id="failed-count">0</span>
+            </button>
+            <button class="btn-ghost btn-danger" id="btn-delete-order" disabled="" title="Delete the ticked order rows (asks twice before it deletes anything)">
+              <i class="fa-regular fa-trash-can"></i>&nbsp;Delete
+            </button>
+            <button class="icon-btn" id="btn-open-csv" title="Open the folder with the output files">
+              <i class="fa-solid fa-folder-open"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="card orders-card">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th class="cell-select">
+                  <input type="checkbox" id="orders-select-all" disabled="" title="Select every visible order" aria-label="Select every visible order">
+                </th>
+                <th>Internal ID</th>
+                <th>Order ID</th>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody">
+              <tr class="table-empty">
+                <td colspan="6">No orders yet — press Run on the Dashboard.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Delete: a two-step confirmation, because it rewrites the file -->
+        <div class="full-list-overlay hidden" id="delete-overlay">
+          <div class="confirm-panel">
+            <div class="confirm-head">
+              <i class="fa-regular fa-trash-can"></i>&nbsp;
+              <span id="delete-title">Delete this order?</span>
+            </div>
+            <div class="confirm-body" id="delete-body"></div>
+            <div class="confirm-actions">
+              <button class="btn-ghost" id="btn-delete-cancel">Cancel</button>
+              <button class="btn-ghost btn-danger" id="btn-delete-confirm">Continue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full list: every order as plain text, one click to copy -->
+        <div class="full-list-overlay hidden" id="full-list-overlay">
+          <div class="full-list-panel">
+            <div class="full-list-head">
+              <span class="full-list-title">
+                <i class="fa-solid fa-list-ul"></i>&nbsp;
+                Full list — <span id="full-list-count">0</span> orders
+              </span>
+              <span class="full-list-actions">
+                <button class="btn-ghost" id="btn-full-list-copy">
+                  <i class="fa-regular fa-copy"></i>&nbsp;Copy all
+                </button>
+                <button class="btn-ghost" id="btn-full-list-download">
+                  <i class="fa-solid fa-file-lines"></i>&nbsp;Export Notepad
+                </button>
+                <button class="icon-btn" id="btn-full-list-close" title="Close">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </span>
+            </div>
+            <textarea id="full-list-text" class="full-list-text" readonly="" spellcheck="false" aria-label="The full list of orders"></textarea>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ LABELS VIEW ============ -->
+      <section class="view hidden" id="view-labels">
+        <div class="labels-hero">
+          <div class="labels-hero-text">
+            <h2><i class="fa-solid fa-tags"></i>&nbsp;Shipping labels</h2>
+            <p class="dim">
+              Pick the orders to print, check the seller details, then generate a
+              4 × 6 inch PDF (one label per page, Code128 barcode).
+            </p>
+          </div>
+          <div class="labels-hero-actions">
+            <span class="orders-total" id="labels-ready-count">0 ready</span>
+            <button class="btn-ghost" id="btn-labels-refresh" title="Reload the orders and seller details">
+              <i class="fa-solid fa-arrows-rotate"></i>&nbsp;Refresh
+            </button>
+            <button class="btn-ghost" id="btn-labels-open-folder" title="Open the exports folder with the generated PDFs">
+              <i class="fa-solid fa-folder-open"></i>&nbsp;Open exports
+            </button>
+          </div>
+        </div>
+
+        <div class="labels-layout">
+          <!-- left: pick the orders -->
+          <div class="card labels-orders-card">
+            <div class="labels-orders-head">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="labels-search" type="text" placeholder="Search order id, internal id, name…" autocomplete="off">
+              </div>
+              <label class="labels-check">
+                <input id="labels-select-all" type="checkbox">
+                Select all ready
+              </label>
+              <span class="toolbar-gap"></span>
+              <span class="labels-selected-count" id="labels-selected-count">0 selected</span>
+            </div>
+
+            <div class="labels-table-wrap">
+              <table class="orders-table labels-table">
+                <thead>
+                  <tr>
+                    <th class="labels-pick-col">
+                      <span class="sr-only">Include</span>
+                    </th>
+                    <th>Order ID</th>
+                    <th>Name</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="labels-tbody">
+                  <tr class="table-empty">
+                    <td colspan="5">Loading the orders…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- right: seller details + generate -->
+          <aside class="card labels-settings-card">
+            <div class="labels-settings-head">
+              <h3>Seller details</h3>
+              <button class="btn-ghost" id="btn-labels-save" title="Save the seller details to config.yaml">
+                <i class="fa-solid fa-floppy-disk"></i>&nbsp;Save
+              </button>
+            </div>
+
+            <p class="dim labels-hint">
+              Only rows with a usable Order ID <strong>and a customer address</strong>
+              are printed; TRUNC / FAILED / address-less rows are skipped.
+              If the list has no addresses, press <strong>Use name + address</strong>,
+              tick <strong>Reprocess</strong> on the Dashboard, and run the chats again.
+            </p>
+
+            <div class="labels-body">
+              <div class="labels-grid">
+                <div class="field">
+                  <label for="label-brand">Brand line</label>
+                  <input id="label-brand" type="text" placeholder="MEESHO">
+                </div>
+                <div class="field">
+                  <label for="label-seller-name">Seller name</label>
+                  <input id="label-seller-name" type="text" placeholder="VEER HANUMAN CRAFTS">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="label-seller-address">Seller address</label>
+                <textarea id="label-seller-address" rows="3" placeholder="Shop / street, city, state - PIN"></textarea>
+              </div>
+
+              <div class="labels-grid">
+                <div class="field">
+                  <label for="label-seller-phone">Seller phone</label>
+                  <input id="label-seller-phone" type="text" placeholder="98765 43210">
+                </div>
+                <div class="field">
+                  <label for="label-seller-gstin">GSTIN (optional)</label>
+                  <input id="label-seller-gstin" type="text" placeholder="22AAAAA0000A1Z5">
+                </div>
+              </div>
+
+              <div class="labels-grid">
+                <div class="field">
+                  <label for="label-copies">Copies per order</label>
+                  <input id="label-copies" type="number" min="1" max="50" step="1" value="1">
+                </div>
+                <div class="field">
+                  <label for="label-footer">Footer note</label>
+                  <input id="label-footer" type="text" placeholder="Thank you for shopping with us!">
+                </div>
+              </div>
+
+              <label class="labels-check">
+                <input id="label-barcode" type="checkbox" checked="">
+                Include the Code128 barcode
+              </label>
+
+              <div class="labels-actions">
+                <button class="btn-ghost" id="btn-labels-collect-all" title="Set Settings → Collect per row to All so every row carries the customer name + address (then reprocess the chats)">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>&nbsp;Use name + address
+                </button>
+                <button class="btn-run" id="btn-labels-generate" title="Generate a PDF for the selected orders">
+                  <i class="fa-solid fa-file-pdf"></i>&nbsp;Generate PDF
+                </button>
+              </div>
+              <p class="dim labels-msg" id="labels-msg"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ TEST IMAGE VIEW ============ -->
+      <div class="view hidden" id="view-test-image">
+        <div class="card test-image-card">
+          <div class="test-image-head">
+            <h2><i class="fa-solid fa-camera-retro"></i>&nbsp; Screenshot OCR</h2>
+            <p class="dim">Pick a Meesho / order screenshot and run the OCR engine + extractor on it.</p>
+          </div>
+
+          <div class="test-image-actions">
+            <button class="btn-select-image" id="btn-select-image">
+              <i class="fa-solid fa-cloud-arrow-up"></i>&nbsp;Select image
+            </button>
+            <button class="btn-ghost" id="btn-clear-image">
+              <i class="fa-solid fa-trash-can"></i>&nbsp;Clear
+            </button>
+            <span class="test-image-path dim" id="test-image-path"></span>
+          </div>
+
+          <div class="test-image-body">
+            <!-- left: preview -->
+            <div class="test-image-preview-wrap">
+              <img id="test-image-preview" class="hidden" alt="Selected image preview">
+              <div class="preview-placeholder" id="test-image-placeholder">
+                <i class="fa-regular fa-image"></i>
+                <span>No image selected</span>
+              </div>
+            </div>
+
+            <!-- right: loading / results / empty / error -->
+            <div class="test-image-results">
+              <div class="test-image-loader hidden" id="test-image-loader">
+                <div class="particle-loader">
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <p class="dim">Reading the image…</p>
+              </div>
+
+              <div class="test-image-result hidden" id="test-image-result">
+                <div class="result-head">
+                  <span class="result-caption">Extracted Order ID</span>
+                  <span class="badge badge-other" id="test-image-badge">—</span>
+                </div>
+
+                <div class="result-order-id" id="test-image-order-id">—</div>
+
+                <div class="result-meta">
+                  <div class="result-meta-item">
+                    <span class="dim">Name</span><strong id="test-image-name">—</strong>
+                  </div>
+                  <div class="result-meta-item">
+                    <span class="dim">Address</span><strong id="test-image-address">—</strong>
+                  </div>
+                  <div class="result-meta-item">
+                    <span class="dim">OCR confidence</span><strong id="test-image-confidence">—</strong>
+                  </div>
+                </div>
+
+                <div class="raw-text-block">
+                  <div class="raw-text-head"><i class="fa-solid fa-terminal"></i>&nbsp;Raw OCR text</div>
+                  <pre class="raw-text" id="test-image-raw">—</pre>
+                </div>
+              </div>
+
+              <div class="test-image-empty" id="test-image-empty">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                <p class="dim">Select an image to see the extracted order details here.</p>
+              </div>
+
+              <div class="test-image-error hidden" id="test-image-error"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ LOGS VIEW ============ -->
+      <section class="view hidden" id="view-logs">
+        <div class="card terminal-card terminal-full">
+          <div class="terminal-head">
+            <span class="traffic"><i></i><i></i><i></i></span>
+            <span class="terminal-title">Full session log</span>
+          </div>
+          <div class="terminal" id="terminal-logs"></div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS VIEW ============ -->
+      <section class="view hidden" id="view-settings">
+
+        <!-- One Account section, two panes: the WhatsApp accounts a run visits
+             and the licence of this PC.  The licence is account plumbing (the
+             key is what makes the accounts usable), not a destination of its
+             own, so it lives behind this tab row instead of the sidebar. -->
+        <div class="acct-tabs" id="acct-tabs" role="tablist" aria-label="Account sections">
+          <button class="acct-tab is-active" id="acct-tab-accounts" data-acct-tab="accounts" role="tab" aria-selected="true" aria-controls="acct-pane-accounts" type="button">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>&nbsp;Accounts
+          </button>
+          <button class="acct-tab" id="acct-tab-licence" data-acct-tab="licence" role="tab" aria-selected="false" aria-controls="acct-pane-licence" type="button">
+            <i class="fa-solid fa-key" aria-hidden="true"></i>&nbsp;Licence
+          </button>
+        </div>
+
+        <div class="acct-pane" id="acct-pane-accounts" data-acct-pane="accounts">
+          <div class="card settings-card accounts-card">
+          <h2><i class="fa-brands fa-whatsapp"></i>&nbsp; WhatsApp accounts</h2>
+          <p class="dim settings-note" style="margin-top:0;margin-bottom:14px;">
+            Tick every WhatsApp account you want to collect orders from.
+            A run then visits them one after the other — the Dashboard shows
+            the ticked list as <strong>Collecting from</strong>.
+          </p>
+
+          <div class="accounts-list" id="accounts-list">
+            <div class="dim">Loading the accounts…</div>
+          </div>
+
+          <div class="accounts-add">
+            <input id="account-new-name" type="text" placeholder="session name (e.g. sales1)" autocomplete="off">
+            <input id="account-new-label" type="text" placeholder="label (e.g. Shop A)" autocomplete="off">
+            <button class="btn-ghost" id="btn-add-account">
+              <i class="fa-solid fa-plus"></i>&nbsp;Add
+            </button>
+            <button class="icon-btn" id="btn-refresh-accounts" title="Re-read the account list from the server">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn-run" id="btn-save-accounts">
+              <i class="fa-solid fa-floppy-disk"></i>&nbsp;Save accounts
+            </button>
+            <span id="accounts-msg" class="dim"></span>
+            <span class="save-dirty" id="accounts-dirty" hidden="">
+              ● Unsaved changes — ticked boxes take effect after Save
+            </span>
+          </div>
+        </div>
+        </div>
+
+        <!-- Licence pane: the same card that used to be a standalone card (and
+             a standalone sidebar entry).  Its ids are unchanged, so
+             renderLicence() keeps working.  A sibling of the accounts pane (not
+             a child - a hidden parent would hide the tab's own content). -->
+        <div class="acct-pane hidden" id="acct-pane-licence" data-acct-pane="licence">
+          <div class="card settings-card licence-card">
+            <h2><i class="fa-solid fa-key"></i>&nbsp; Licence on this PC</h2>
+            <p class="dim settings-note" style="margin-top:0;margin-bottom:14px;">
+              This copy runs on a one-time key bound to <strong>this
+                computer</strong>. Nothing is asked again on the next launch; the
+              seller can revoke or extend the key online, and the app reads that
+              from the published licence list — press <strong>Check again</strong>
+              to look it up right now.
+            </p>
+
+            <div class="update-grid">
+              <div class="update-row">
+                <span>Licensed to</span>
+                <span id="lic-set-name">—</span>
+              </div>
+              <div class="update-row">
+                <span>Plan</span>
+                <span class="dim" id="lic-set-plan">—</span>
+              </div>
+              <div class="update-row">
+                <span>Expires</span>
+                <span class="dim" id="lic-set-expiry">—</span>
+              </div>
+              <div class="update-row">
+                <span>Key</span>
+                <span class="mono" id="lic-set-hint">—</span>
+              </div>
+              <div class="update-row">
+                <span>This PC</span>
+                <span class="lic-device-line">
+                  <span class="mono" id="lic-set-device">—</span>
+                  <button class="lic-device-copy" id="btn-licence-copy-device" type="button" title="Copy this PC id to the clipboard" aria-label="Copy this PC id">
+                    <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                  </button>
+                </span>
+              </div>
+              <div class="update-row">
+                <span>Status</span>
+                <span class="dim" id="lic-set-status">—</span>
+              </div>
+            </div>
+
+            <div class="settings-actions">
+              <button class="btn-ghost" id="btn-licence-check">
+                <i class="fa-solid fa-rotate"></i>&nbsp;Check again
+              </button>
+              <button class="btn-ghost btn-danger" id="btn-licence-deactivate">
+                <i class="fa-solid fa-unlink"></i>&nbsp;Deactivate this PC
+              </button>
+              <span id="licence-msg" class="dim"></span>
+            </div>
+
+            <p class="dim settings-note">
+              <strong>Deactivate</strong> forgets the key here so it can be bound
+              to another PC. Ask the seller first: a key activates one computer at
+              a time.
+            </p>
+          </div>
+        </div>
+
+        <!-- QR code for linking a new WhatsApp account -->
+        <div class="qr-overlay hidden" id="qr-overlay">
+          <div class="qr-panel">
+            <div class="qr-head">
+              <span class="qr-title">
+                <i class="fa-solid fa-qrcode"></i>&nbsp;
+                Link <span id="qr-account-name">—</span>
+              </span>
+              <button class="icon-btn" id="btn-qr-close" title="Close">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div class="qr-body">
+              <img id="qr-image" class="qr-image" alt="WhatsApp QR code">
+              <p class="dim qr-hint">
+                On the phone: <strong>WhatsApp → Linked devices → Link a device</strong>,
+                then scan this code with the phone's camera.
+              </p>
+              <p class="dim qr-hint" id="qr-error"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card settings-card api-card">
+          <h2><i class="fa-solid fa-plug"></i>&nbsp; WhatsApp API</h2>
+
+          <p class="dim settings-note" style="margin-top:0;margin-bottom:14px;">
+            Press <strong>Auto-detect</strong> to find the API on this PC and fill
+            the fields below — you normally never need to type them.
+          </p>
+
+          <div class="field">
+            <label for="set-url">API URL</label>
+            <input id="set-url" type="text" placeholder="http://localhost:3001">
+          </div>
+          <div class="field">
+            <label for="set-key">API Key</label>
+            <input id="set-key" type="password" placeholder="••••••••">
+          </div>
+          <div class="field">
+            <label for="set-session">Session</label>
+            <input id="set-session" type="text" placeholder="default">
+          </div>
+          <p class="dim settings-note" style="margin-top:-6px;">
+            Used only when the account list above is empty. With two or more
+            accounts, every ticked one is scanned and this field is ignored.
+          </p>
+
+          <div class="field">
+            <label for="set-collect">Collect per row</label>
+            <div class="cs"><select id="set-collect" data-cs-ready="1" class="cs-native" tabindex="-1" aria-hidden="true">
+              <option value="single">Single — order id, else name, else address</option>
+              <option value="all">All — order id + name + address together</option>
+            </select><button type="button" class="cs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="cs-value">Single — order id, else name, else address</span><i class="fa-solid fa-chevron-down cs-chev" aria-hidden="true"></i></button><div class="cs-menu" role="listbox" hidden=""><button type="button" class="cs-item active" role="option" aria-selected="true">Single — order id, else name, else address</button><button type="button" class="cs-item" role="option" aria-selected="false">All — order id + name + address together</button></div></div>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn-ghost" id="btn-auto-detect" title="Find the WhatsApp API on this PC and fill the fields">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>&nbsp;Auto-detect
+            </button>
+            <button class="btn-run" id="btn-save-settings">
+              <i class="fa-solid fa-floppy-disk"></i>&nbsp;Save
+            </button>
+            <span id="settings-msg" class="dim"></span>
+          </div>
+
+          <p class="dim settings-note">
+            Settings are persisted to <code>config.yaml</code> next to the app.
+            The OCR engine (Google Lens) is loaded on the first Run.
+          </p>
+        </div>
+
+        <div class="card settings-card updates-card">
+          <h2><i class="fa-solid fa-cloud-arrow-down"></i>&nbsp; App updates</h2>
+          <p class="dim settings-note" style="margin-top:0;margin-bottom:14px;">
+            OrderCart checks the public GitHub repository for a newer commit.
+            Your data, settings and chats are never uploaded.
+          </p>
+
+          <div class="update-grid">
+            <div class="update-row">
+              <span>Installed</span>
+              <span class="mono" id="update-current">—</span>
+            </div>
+            <div class="update-row">
+              <span>Latest on GitHub</span>
+              <span class="mono" id="update-latest">—</span>
+            </div>
+            <div class="update-row">
+              <span>Status</span>
+              <span class="dim" id="update-status">not checked yet</span>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn-ghost" id="btn-check-updates">
+              <i class="fa-solid fa-arrows-rotate"></i>&nbsp;Check now
+            </button>
+            <button class="btn-run" id="btn-apply-update" hidden="">
+              <i class="fa-solid fa-download"></i>&nbsp;Update now
+            </button>
+            <button class="btn-ghost" id="btn-open-github">
+              <i class="fa-brands fa-github"></i>&nbsp;Open GitHub
+            </button>
+            <span id="updates-msg" class="dim"></span>
+          </div>
+
+          <p class="dim settings-note">
+            <strong>Update now</strong> only works for a git clone (a source
+            run) — a built copy asks you to download the newest release.
+            Automatic checks: <code>update.check_on_start</code> in
+            <code>config.yaml</code>.
+          </p>
+        </div>
+
+        <div class="card settings-card">
+          <h2><i class="fa-solid fa-screwdriver-wrench"></i>&nbsp; First-time setup</h2>
+          <p class="dim settings-note" style="margin-top:0;margin-bottom:14px;">
+            The setup wizard (WebView2 · Docker · WhatsApp engine) opens
+            <strong>once</strong>, on the very first start, and never again —
+            skipping it counts as done. Use this button to run the same check
+            later, for example after Docker Desktop was updated.
+          </p>
+
+          <div class="settings-actions">
+            <button class="btn-ghost" id="btn-setup-rerun">
+              <i class="fa-solid fa-list-check"></i>&nbsp; Run setup check
+            </button>
+            <span class="dim">Does not change the once-only marker.</span>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== FIRST-RUN SETUP: opened once, until WebView2 / Docker / WAHA answer ===== -->
+  <div class="setup-overlay hidden" id="setup-overlay" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="setup-panel">
+      <div class="setup-head">
+        <span class="setup-title" id="setup-title">
+          <i class="fa-solid fa-screwdriver-wrench"></i>&nbsp; First-time setup
+        </span>
+        <button class="icon-btn" id="btn-setup-close" title="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="setup-body">
+        <p class="dim setup-lead">
+          OrderCart needs a few tools on this PC. This check runs
+          <strong>only on the first start</strong> — once everything is ready
+          the app opens straight to the dashboard.
+        </p>
+        <ul class="setup-checks" id="setup-checks"></ul>
+        <p class="dim setup-hint" id="setup-hint"></p>
+      </div>
+      <div class="setup-actions">
+        <button class="btn-ghost" id="btn-setup-docker">
+          <i class="fa-solid fa-download"></i>&nbsp; Docker download
+        </button>
+        <span class="setup-spacer"></span>
+        <button class="btn-ghost" id="btn-setup-skip">Skip for now</button>
+        <button class="btn-ghost" id="btn-setup-recheck">Check again</button>
+        <button class="btn-primary" id="btn-setup-install">Install everything</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+
+
+</body></html>

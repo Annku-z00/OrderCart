@@ -1,0 +1,139 @@
+# ---------------------------------------------------------------------------
+# OrderCart - what never belongs in the repository
+# ---------------------------------------------------------------------------
+
+# Local settings: config.yaml holds the WAHA/Evolution API key.
+config.yaml
+config.local.yaml
+config.yaml.bak
+
+# Runtime data written by the app
+logs/
+review/
+failed/
+assets/
+exports/
+*.log
+# The resume-state store lives next to its own source module, so only the
+# database files are ignored - never state/state.py.
+state/*.db
+state/*.db-*
+state/*.sqlite
+state/*.sqlite-*
+# Neonize paired-device databases are per-PC credentials, not repo content.
+state/neonize/*.db
+state/neonize/*.db-*
+# Deferred account-removal journal (a Windows file lock is finished next start).
+state/neonize/.pending-deletions.json
+# The sealed licence verdict is per-PC runtime state, never repository content.
+state/guard.bin
+# SQLite write-ahead sidecars anywhere (a crashed run leaves them behind).
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+# Legacy runs wrote these databases next to the source.  They hold WhatsApp
+# session rows / message caches, so they are runtime data, never repo content.
+wa_messages.db
+wa_messages.db-*
+wa_session.db
+wa_session.db-*
+state/*.db.bak*
+# Machine-bound identity written by the licence core (per-PC, not source).
+state/device.json
+state/pc_hw.bin
+
+# WAHA / Chromium session profiles (contain live WhatsApp credentials)
+.waha_sessions/
+.waha/
+.wwebjs_auth/
+.sessions/
+
+# Output files the app produces
+orders.csv
+test_jeetu.txt
+output/orders_trial.txt
+
+# Build artefacts
+build/
+build_protected/
+dist/
+build_info.json
+ui/app-icon-preview.png
+
+# Release archives + the writable folder a shipped build creates
+*.zip
+data/
+
+# PyInstaller specs are generated into build/; the two tracked specs are the
+# source of truth the pipeline builds from.
+*.spec
+!OrderCart.spec
+!OrderCart_protected.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Scratch files from the working folder (screenshots, trial runs, demos)
+*.jpg
+qr_default.png
+main_run2.txt
+trial_proof.txt
+confirm_*.txt
+example_master_list_*.txt
+/logo.png
+# Local scratch folder (probe scripts, demo stores).  Never committed - a
+# throwaway KeyMaker home in here would otherwise get staged by the tool.
+.tmp/
+*.tmp
+
+# OrderCart KeyMaker - the signing key never leaves the seller's machine.
+# clients.json / public.key / version.json are committed; these are not.
+keymaker/private.key
+keymaker/exports/
+keymaker/licenses/
+keymaker/*.tmp
+
+# Meesho Guard (msguard) - the RSA signing key and the seller's client list.
+# The plain licence keys live in clients.json and the private.pem *is* the
+# trust anchor, so neither may ever be committed.  The public half is embedded
+# in client_guard/pubkey.py, which is committed.
+#
+# keys.local.json holds the **plain** licence keys (the Gist only ever gets
+# their hashes) and licenses.json is just the local cache of the Gist ledger -
+# both are seller-machine state, never repository content.
+msguard_keys/
+admin_keymaker/private.pem
+admin_keymaker/clients.json
+admin_keymaker/git.json
+admin_keymaker/keys.local.json
+admin_keymaker/licenses.json
+admin_keymaker/*.tmp
+dist/AdminKeyMaker/
+
+# Unrelated local folders (customer screenshots, the seller's label/Licence tool)
+test img/
+VkVFUl9*/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+
+# Local agent scratch (triage output from bug-hunter runs) - never committed.
+.bug-hunter/
+
+
+# Perch local tool config (machine-specific paths) - never committed.
+.perch/mcp.json
+

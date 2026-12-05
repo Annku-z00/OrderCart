@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OrderCart — UI options</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0B0C0F;color:#EDEFF3;font-family:"Segoe UI",system-ui,sans-serif;
+       min-height:100vh;padding:48px 32px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:1060px}
+  h1{font-size:24px;font-weight:650;letter-spacing:-.5px}
+  .sub{color:#858B99;font-size:13.5px;margin-top:6px;max-width:700px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+  a.card{display:block;text-decoration:none;color:inherit;background:#14161B;border:1px solid rgba(255,255,255,.08);
+         border-radius:12px;padding:20px;transition:border-color .15s,transform .15s}
+  a.card:hover{border-color:rgba(245,196,81,.45);transform:translateY(-2px)}
+  .tag{display:inline-block;font-size:10px;letter-spacing:.8px;text-transform:uppercase;font-weight:700;
+       color:#0B0C0F;background:#F5C451;border-radius:5px;padding:3px 7px}
+  .tag.alt{background:#B68DF5}
+  .tag.alt2{background:#CEE88C}
+  .tag.alt3{background:#2A2D36;color:#858B99}
+  h2{font-size:16px;font-weight:650;margin:12px 0 6px;letter-spacing:-.2px}
+  p{color:#858B99;font-size:12.5px;line-height:1.6}
+  .best{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);
+        font-size:11.5px;color:#5C6270}
+  .best b{color:#B68DF5;font-weight:600}
+  .note{margin-top:26px;padding:14px 16px;border:1px dashed rgba(255,255,255,.12);border-radius:10px;
+        font-size:12px;color:#858B99;line-height:1.6}
+  code{font-family:Consolas,monospace;color:#CFD4DE;font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>OrderCart — three directions for the UI</h1>
+  <p class="sub">
+    Same features, same Python bridge — only the shell changes. Each page is a full-size
+    (1200 × 800, the window's real size) static mockup: no scripts, no fonts from the internet.
+    Open one and compare it to the running app.
+  </p>
+
+  <div class="grid">
+    <a class="card" href="a-ops-console.html">
+      <span class="tag">A · recommended</span>
+      <h2>Ops Console</h2>
+      <p>Thin icon rail, one command bar (range → RUN), then a live queue on the left and the
+         current chat + activity on the right. KPIs collapse into a four-cell stat strip.</p>
+      <div class="best">Best for: <b>sitting through a long run</b> — you always see which chat is
+        being read, which account, and how far the batch is.</div>
+    </a>
+
+    <a class="card" href="b-the-list.html">
+      <span class="tag alt">B</span>
+      <h2>The List</h2>
+      <p>Treats the Notepad++ master list as the product: line-numbered rows, one value per line,
+         inline correction, a log drawer at the bottom and an editor-style status bar.</p>
+      <div class="best">Best for: <b>checking and fixing the output</b> — 1,200 lines read like
+        the file you actually paste into.</div>
+    </a>
+
+    <a class="card" href="c-daylight.html">
+      <span class="tag alt2">C</span>
+      <h2>Daylight</h2>
+      <p>The same dashboard in a light theme: white cards, one green accent, status carried by
+         small pills instead of big coloured blocks.</p>
+      <div class="best">Best for: <b>readability in a bright shop</b> and a less “developer tool”
+        first impression.</div>
+    </a>
+
+    <a class="card" href="../ui/index.html">
+      <span class="tag alt3">current</span>
+      <h2>What ships today</h2>
+      <p>The matte dark + pastel theme with three big KPI cards, the range card and the terminal.
+         (Opens the real UI — icons and fonts need internet.)</p>
+      <div class="best">Reference point for the comparison.</div>
+    </a>
+  </div>
+
+  <div class="note">
+    All four pages are self-contained. If an option looks right, it is implemented by rewriting
+    <code>ui/index.html</code> + <code>ui/style.css</code> and keeping every existing id and
+    bridge call (<code>window.pywebview.api.*</code>) intact — no Python changes.
+  </div>
+</div>
+</body>
+</html>

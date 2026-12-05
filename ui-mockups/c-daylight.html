@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option C — Daylight</title>
+<style>
+  :root{
+    --bg:#F6F6F2; --card:#FFFFFF; --line:#E6E6DE; --line-2:#EFEFE8;
+    --text:#17181C; --dim:#6B707C; --faint:#9AA0A8;
+    --green:#1F7A5C; --green-t:#EAF4EF; --amber:#B26B00; --amber-t:#FBF2E2;
+    --red:#C23B3B; --red-t:#FBEDED;
+    --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);
+       font-size:13px;overflow:hidden;-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:222px 1fr;height:100vh}
+
+  /* sidebar */
+  .side{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px}
+  .brand{display:flex;align-items:center;gap:9px;padding:0 6px 20px}
+  .mark{width:30px;height:30px;border-radius:8px;background:var(--green);color:#fff;display:grid;
+        place-items:center;font-weight:800;font-size:12px}
+  .brand b{font-size:14px;letter-spacing:-.2px}
+  .brand span{display:block;font-size:10px;color:var(--faint);margin-top:1px}
+  .nav a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:7px;
+         color:var(--dim);text-decoration:none;font-size:12.5px;font-weight:500;margin-bottom:2px}
+  .nav a:hover{background:#F3F3EE}
+  .nav a.on{background:var(--green-t);color:var(--green);font-weight:650}
+  .nav a svg{width:16px;height:16px;flex:none}
+  .nav .sec{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);
+            font-weight:700;padding:16px 10px 6px}
+  .side .grow{flex:1}
+  .acct{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);
+        border-radius:8px;font-size:11.5px;color:var(--dim)}
+  .acct .d{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+  /* main */
+  .main{padding:22px 26px;overflow:hidden;display:flex;flex-direction:column;gap:16px}
+  .head{display:flex;align-items:flex-start;gap:12px;flex:none}
+  .head h1{font-size:20px;font-weight:650;letter-spacing:-.4px}
+  .head p{color:var(--dim);font-size:12.5px;margin-top:3px}
+  .head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:7px;
+        border:1px solid var(--line);background:var(--card);font-size:11.5px;color:var(--dim)}
+  .pill .d{width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .btn{height:32px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:var(--card);
+       color:var(--text);font:inherit;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+  .btn-primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn-primary:hover{background:#1A6A4F}
+
+  .cols{display:grid;grid-template-columns:1fr 296px;gap:16px;flex:1;min-height:0}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+
+  /* run card */
+  .run{padding:14px 16px;display:flex;align-items:flex-end;gap:14px}
+  .fld{display:flex;flex-direction:column;gap:5px}
+  .fld label{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);font-weight:700}
+  .fld input{width:104px;height:34px;border:1px solid var(--line);border-radius:8px;background:#FCFCFA;
+             padding:0 10px;font-family:var(--mono);font-size:13px;color:var(--text);outline:none}
+  .fld input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(31,122,92,.1)}
+  .arrow{color:var(--faint);padding-bottom:9px;font-size:12px}
+  .tog{display:flex;align-items:center;gap:7px;height:34px;font-size:11.5px;color:var(--dim)}
+  .sw{width:28px;height:16px;border-radius:99px;background:#DCDCD4;position:relative;transition:.15s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+             background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .sw.on{background:var(--green)} .sw.on::after{left:14px}
+  .run .spacer{flex:1}
+  .go{height:34px;padding:0 18px;border-radius:8px;border:0;background:var(--green);color:#fff;
+      font:inherit;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+
+  .progress{margin-top:10px;padding:0 16px 14px;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--dim)}
+  .track{flex:1;height:5px;border-radius:99px;background:#ECECE6;overflow:hidden}
+  .track i{display:block;height:100%;width:43%;background:var(--green);border-radius:99px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);
+         border-radius:12px;background:var(--card);overflow:hidden}
+  .stat{padding:12px 16px;border-right:1px solid var(--line-2)}
+  .stat:last-child{border-right:0}
+  .stat .k{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);font-weight:700}
+  .stat .v{font-size:22px;font-weight:650;letter-spacing:-.6px;margin-top:5px;font-variant-numeric:tabular-nums}
+  .stat .sub{font-size:11px;color:var(--faint);margin-top:2px}
+  .v.green{color:var(--green)} .v.amber{color:var(--amber)} .v.red{color:var(--red)}
+
+  /* table */
+  .tablecard{display:flex;flex-direction:column;min-height:0;flex:1}
+  .theader{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-2)}
+  .theader h2{font-size:13px;font-weight:650}
+  .cue{font-size:11px;color:var(--faint)}
+  .theader .right{margin-left:auto;display:flex;gap:6px}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+  th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--faint);
+     font-weight:700;padding:8px 16px;background:#FBFBF8;border-bottom:1px solid var(--line-2)}
+  td{padding:0 16px;height:38px;border-bottom:1px solid var(--line-2);white-space:nowrap;
+     overflow:hidden;text-overflow:ellipsis}
+  .mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+  td.id{font-weight:600}
+  td.name{color:var(--dim)}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:99px}
+  .tag .d{width:5px;height:5px;border-radius:50%}
+  .tag.ok{background:var(--green-t);color:var(--green)} .tag.ok .d{background:var(--green)}
+  .tag.rv{background:var(--amber-t);color:var(--amber)} .tag.rv .d{background:var(--amber)}
+  .tag.bd{background:var(--red-t);color:var(--red)} .tag.bd .d{background:var(--red)}
+  .tag.mt{background:#F2F2EC;color:var(--faint)} .tag.mt .d{background:var(--faint)}
+  tbody tr:hover{background:#FCFCFA}
+
+  /* right column */
+  .rc{display:flex;flex-direction:column;gap:16px;min-height:0}
+  .card-h{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line-2)}
+  .card-h h3{font-size:12.5px;font-weight:650}
+  .card-h .n{margin-left:auto;font-size:11px;color:var(--amber);background:var(--amber-t);
+             padding:2px 8px;border-radius:99px;font-weight:700}
+  .rev{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line-2)}
+  .rev:last-child{border-bottom:0}
+  .rev .c{flex:1;min-width:0}
+  .rev .c b{font-family:var(--mono);font-size:11.5px;font-weight:600;display:block}
+  .rev .c span{font-size:10.5px;color:var(--faint);display:block;margin-top:2px;overflow:hidden;
+               text-overflow:ellipsis;white-space:nowrap}
+  .fix{height:26px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:#fff;
+       font:inherit;font-size:11px;font-weight:600;color:var(--dim)}
+  .log{padding:11px 16px;font-family:var(--mono);font-size:10.5px;line-height:1.85;color:var(--dim)}
+  .log .t{color:var(--faint)}
+  .log .g{color:var(--green)} .log .y{color:var(--amber)} .log .r{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">OC</div>
+      <div><b>OrderCart</b><span>WhatsApp extractor</span></div>
+    </div>
+    <div class="nav">
+      <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h11"/></svg>Orders</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h9l7 7-7 7H5a2 2 0 0 1-2-2z"/><circle cx="8" cy="12" r="1.4"/></svg>Labels</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg>Test image</a>
+      <div class="sec">System</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6l5 6-5 6M12 18h8"/></svg>Logs</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>Settings</a>
+    </div>
+    <div class="grow"></div>
+    <div class="acct"><span class="d"></span>Shop A · WORKING</div>
+  </aside>
+
+  <main class="main">
+    <div class="head">
+      <div>
+        <h1>Good evening — ready to collect</h1>
+        <p>2 WhatsApp accounts connected · master list has 1,204 lines</p>
+      </div>
+      <div class="right">
+        <span class="pill"><span class="d"></span>Engine idle</span>
+        <button class="btn">Open folder</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="run">
+        <div class="fld"><label>Start ID</label><input value="16700"></div>
+        <div class="arrow">→</div>
+        <div class="fld"><label>End ID</label><input value="16780"></div>
+        <div style="width:18px"></div>
+        <div class="tog"><span class="sw on"></span>Dry run</div>
+        <div class="tog"><span class="sw"></span>Reprocess</div>
+        <div class="spacer"></div>
+        <button class="go">▶ RUN 81 chats</button>
+        <button class="btn" style="height:34px">Pause</button>
+        <button class="btn" style="height:34px">Stop</button>
+      </div>
+      <div class="progress">
+        <span style="font-weight:600;color:var(--text)">128 of 300</span>
+        <div class="track"><i></i></div>
+        <span>43% · about 4 min left</span>
+        <span style="color:var(--faint)">·</span>
+        <span>Chat 16743 · Shop A</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Scanned</div><div class="v">1,204</div><div class="sub">chats in list</div></div>
+      <div class="stat"><div class="k">Extracted</div><div class="v green">1,088</div><div class="sub">order ids found</div></div>
+      <div class="stat"><div class="k">Needs review</div><div class="v amber">42</div><div class="sub">name / multi flags</div></div>
+      <div class="stat"><div class="k">Failed</div><div class="v red">9</div><div class="sub">nothing extracted</div></div>
+    </div>
+
+    <div class="cols">
+      <div class="card tablecard">
+        <div class="theader">
+          <h2>Recent orders</h2><span class="cue">latest 7</span>
+          <div class="right">
+            <button class="btn" style="height:28px;font-size:11.5px">Needs review · 42</button>
+            <button class="btn" style="height:28px;font-size:11.5px">View all</button>
+          </div>
+        </div>
+        <table>
+          <colgroup><col style="width:88px"><col style="width:180px"><col><col style="width:150px"></colgroup>
+          <thead><tr><th>Internal</th><th>Order ID</th><th>Customer</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mono id">16742</td><td class="mono">3420026566347011</td><td class="name">Priya Sharma</td><td><span class="tag ok"><span class="d"></span>extracted</span></td></tr>
+            <tr><td class="mono id">16741</td><td class="mono">3420026566180921</td><td class="name">Rakesh Kumar</td><td><span class="tag ok"><span class="d"></span>extracted</span></td></tr>
+            <tr><td class="mono id">16740</td><td class="mono" style="color:var(--faint)">—</td><td class="name">punitha</td><td><span class="tag rv"><span class="d"></span>MULTI: names differ</span></td></tr>
+            <tr><td class="mono id">16739</td><td class="mono">3420026565900277</td><td class="name">Anjali Verma</td><td><span class="tag ok"><span class="d"></span>extracted</span></td></tr>
+            <tr><td class="mono id">16738</td><td class="mono">3420026565710843</td><td class="name" style="color:var(--faint)">—</td><td><span class="tag ok"><span class="d"></span>extracted</span></td></tr>
+            <tr><td class="mono id">16737</td><td class="mono" style="color:var(--faint)">—</td><td class="name" style="color:var(--faint)">—</td><td><span class="tag bd"><span class="d"></span>failed</span></td></tr>
+            <tr><td class="mono id">16736</td><td class="mono">3420026565410778</td><td class="name">S. Meenakshi</td><td><span class="tag ok"><span class="d"></span>extracted</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rc">
+        <div class="card">
+          <div class="card-h"><h3>Needs review</h3><span class="n">42</span></div>
+          <div class="rev"><div class="c"><b>16740</b><span>MULTI: names differ — 4 orders</span></div><button class="fix">Fix</button></div>
+          <div class="rev"><div class="c"><b>16733</b><span>MULTI: name missing — 2 orders</span></div><button class="fix">Fix</button></div>
+          <div class="rev"><div class="c"><b>16721</b><span>TRUNC: 342187 (7 digits)</span></div><button class="fix">Fix</button></div>
+        </div>
+
+        <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
+          <div class="card-h"><h3>Live activity</h3></div>
+          <div class="log" style="flex:1;overflow:hidden">
+            <div><span class="t">21:41 </span><span class="g">16742 extracted</span> 3420…7011</div>
+            <div><span class="t">21:41 </span>16743: OCR 4 of 7</div>
+            <div><span class="t">21:40 </span><span class="y">16740 flagged: names differ</span></div>
+            <div><span class="t">21:40 </span><span class="r">16737 nothing extracted</span></div>
+            <div><span class="t">21:40 </span><span class="g">16736 extracted</span> 3420…0778</div>
+            <div><span class="t">21:40 </span>16735: empty chat, skipped</div>
+            <div><span class="t">21:40 </span><span class="g">16734 extracted</span> 3420…0934</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
