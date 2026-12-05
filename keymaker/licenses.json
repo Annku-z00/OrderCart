@@ -1,0 +1,20 @@
+{
+  "payload": {
+    "entries": [
+      {
+        "client_id": "c_b0cadd68",
+        "device_id": "",
+        "expires_at": "2026-12-10",
+        "hash": "217b1b5c282572f61225a83d76f05d21208e269d1c3eef355f6108e297d6f73b",
+        "issued_at": "2026-11-10 13:01:39",
+        "name": "hh",
+        "plan": "monthly",
+        "status": "active"
+      }
+    ],
+    "generated_at": "2026-11-10T13:02:15",
+    "kind": "ordercart/licence-ledger",
+    "v": 1
+  },
+  "signature": "crnFpjrZw4MBRwgvCKAJ+DimmoNFxQQcueJXEpeSUwXj5NcxeoYU2/F8yRHIRIegd31Txmfo2ShNdBZmlCzjCA=="
+}
